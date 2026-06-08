@@ -115,32 +115,47 @@ function FormularioEdicion({ libro, onGuardar, onEliminar, primerCampoRef }) {
             Eliminar
           </button>
         ) : (
-          <div
-            role="group"
-            aria-label="Confirmar eliminación del libro"
-            className="confirm-delete-group"
+          <button
+            className="delete-button"
+            type="button"
+            onClick={() => onEliminar(formData.id)}
           >
-            <p aria-live="assertive" className="confirm-delete-text">
-              ¿Eliminar este libro? Esta acción no se puede deshacer.
-            </p>
-            <button
-              type="button"
-              className="delete-button"
-              onClick={() => onEliminar(formData.id)}
-            >
-              Confirmar eliminación
-            </button>
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={() => setConfirmarBorrado(false)}
-            >
-              Cancelar
-            </button>
-          </div>
+            Eliminar
+          </button>
         )}
       </div>
-
+        {confirmarBorrado && (
+          <div
+            className="modal-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-confirmar"
+            onClick={(e) => e.target === e.currentTarget && setConfirmarBorrado(false)}
+          >
+            <div className="modal-card" style={{ marginTop: "20vh" }}>
+              <div className="modal-header">
+                <h2 id="titulo-confirmar">Confirmar eliminación</h2>
+              </div>
+              <p>¿Eliminar este elemento? Esta acción no se puede deshacer.</p>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="delete-button"
+                  onClick={() => onEliminar(formData.id)}
+                >
+                  Confirmar eliminación
+                </button>
+                <button
+                  type="button"
+                  className="modal-cancel-button"
+                  onClick={() => setConfirmarBorrado(false)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </form>
   );
 }
