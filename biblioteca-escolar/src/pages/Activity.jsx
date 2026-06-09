@@ -326,12 +326,12 @@ function Activity() {
                   className={`event-card ${usuario ? "editable-card" : ""}`}
                   aria-label={
                     usuario
-                      ? `Editar evento: ${evento.titulo}, ${evento.tipo}, ${formatearFecha(evento.fecha)}`
-                      : `${evento.titulo}, ${evento.tipo}, ${formatearFecha(evento.fecha)}`
+                      ? `Editar evento: ${evento.titulo}, ${evento.tipo}, ${formatearFecha(evento.fecha)}, ${evento.hora} horas, lugar: ${evento.lugar}, ${evento.participantes} participantes`
+                      : `${evento.titulo}, ${evento.tipo}, ${formatearFecha(evento.fecha)}, ${evento.hora} horas, lugar: ${evento.lugar}, ${evento.participantes} participantes`
                   }
                   onClick={(e) => abrirModalEdicion(evento, e.currentTarget)}
-                  role={usuario ? "button" : undefined}
-                  tabIndex={usuario ? 0 : undefined}
+                  role="article"
+                  tabIndex={0}
                   onKeyDown={(e) => {
                     if (!usuario) return;
                     if (e.key === "Enter" || e.key === " ") {

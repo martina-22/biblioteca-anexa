@@ -57,7 +57,7 @@ function CrearEvento() {
   };
 
   return (
-    <main className="auth-page">
+    <div className="auth-page">
       <section className="auth-card" aria-labelledby="titulo-crear-evento">
         <div className="back-button-container">
           <Link to="/activity" className="back-icon-button" aria-label="Volver a actividades">
@@ -173,7 +173,7 @@ function CrearEvento() {
           </button>
         </form>
       </section>
-    </main>
+    </div>
   );
 }
 

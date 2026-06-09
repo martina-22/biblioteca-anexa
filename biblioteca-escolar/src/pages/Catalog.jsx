@@ -274,7 +274,7 @@ function Catalogo() {
   };
 
   return (
-    <main className="catalog-page">
+    <div className="catalog-page">
       <h1 className="sr-only">Catálogo Digital – Biblioteca Escolar</h1>
 
 
@@ -412,7 +412,7 @@ function Catalogo() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
