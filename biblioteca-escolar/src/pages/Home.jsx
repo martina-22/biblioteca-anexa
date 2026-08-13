@@ -718,148 +718,150 @@ function Home({ usuario }) {
           role="region"
           aria-label="Representación visual del plano escolar de la Escuela Anexa con calles y pasillos transitables"
         >
-          {/* Red de Calles y Pasillos Arquitectónicos */}
-          <div className="map-hallways" aria-hidden="true">
-            {/* Avenida Central Horizontal */}
-            <div className="map-corridor-h">
-              <div className="street-paving-texture" />
-              <div className="street-marking-line" />
-              <div className="street-crosswalk crosswalk-west">
-                <span className="crosswalk-bar" />
-                <span className="crosswalk-bar" />
-                <span className="crosswalk-bar" />
-                <span className="crosswalk-bar" />
+          <div className="map-stage">
+            {/* Red de Calles y Pasillos Arquitectónicos */}
+            <div className="map-hallways" aria-hidden="true">
+              {/* Avenida Central Horizontal */}
+              <div className="map-corridor-h">
+                <div className="street-paving-texture" />
+                <div className="street-marking-line" />
+                <div className="street-crosswalk crosswalk-west">
+                  <span className="crosswalk-bar" />
+                  <span className="crosswalk-bar" />
+                  <span className="crosswalk-bar" />
+                  <span className="crosswalk-bar" />
+                </div>
+                <div className="street-crosswalk crosswalk-east">
+                  <span className="crosswalk-bar" />
+                  <span className="crosswalk-bar" />
+                  <span className="crosswalk-bar" />
+                  <span className="crosswalk-bar" />
+                </div>
+                <div className="street-signboard street-signboard-h">
+                  <span className="street-sign-icon" aria-hidden="true">🛣️</span>
+                  <span className="street-sign-text">Pasillo Central "Av. del Lector"</span>
+                </div>
               </div>
-              <div className="street-crosswalk crosswalk-east">
-                <span className="crosswalk-bar" />
-                <span className="crosswalk-bar" />
-                <span className="crosswalk-bar" />
-                <span className="crosswalk-bar" />
+
+              {/* Calle Vertical Oeste (Entrada - Aulas 1-2) */}
+              <div className="map-corridor-v map-corridor-v-west">
+                <div className="street-paving-texture" />
+                <div className="street-marking-line-v" />
+                <div className="street-signboard street-signboard-v">
+                  <span className="street-sign-text">Calle Oeste</span>
+                </div>
               </div>
-              <div className="street-signboard street-signboard-h">
-                <span className="street-sign-icon" aria-hidden="true">🛣️</span>
-                <span className="street-sign-text">Pasillo Central "Av. del Lector"</span>
+
+              {/* Calle Vertical Este (Aulas 3-4 - Cafetería) */}
+              <div className="map-corridor-v map-corridor-v-east">
+                <div className="street-paving-texture" />
+                <div className="street-marking-line-v" />
+                <div className="street-signboard street-signboard-v">
+                  <span className="street-sign-text">Calle Este</span>
+                </div>
+              </div>
+
+              {/* Plaza Central / Cruce Escolar */}
+              <div className="map-central-plaza">
+                <div className="plaza-ring" />
+                <div className="plaza-compass">
+                  <span className="plaza-star" aria-hidden="true">🧭</span>
+                  <span className="plaza-label">Plaza Central</span>
+                </div>
               </div>
             </div>
 
-            {/* Calle Vertical Oeste (Entrada - Aulas 1-2) */}
-            <div className="map-corridor-v map-corridor-v-west">
-              <div className="street-paving-texture" />
-              <div className="street-marking-line-v" />
-              <div className="street-signboard street-signboard-v">
-                <span className="street-sign-text">Calle Oeste</span>
-              </div>
-            </div>
+            <div className="map-grid">
+              {Object.keys(COORDENADAS_SALAS).map((nombreSala) => {
+                const info = DETALLE_AULAS[nombreSala];
+                const salaCoord = COORDENADAS_SALAS[nombreSala];
+                const IconComponent = info?.icono || MapPin;
+                const tieneActividad = salasConEventos.has(nombreSala);
+                const esActiva = salaMascota === nombreSala;
+                const estaFiltrada = salasFiltradas.includes(nombreSala);
 
-            {/* Calle Vertical Este (Aulas 3-4 - Cafetería) */}
-            <div className="map-corridor-v map-corridor-v-east">
-              <div className="street-paving-texture" />
-              <div className="street-marking-line-v" />
-              <div className="street-signboard street-signboard-v">
-                <span className="street-sign-text">Calle Este</span>
-              </div>
-            </div>
+                const eventosContar = eventosActivos.filter((e) => {
+                  const eNorm = normalizarSala(e.lugar);
+                  const sNorm = normalizarSala(nombreSala);
+                  return eNorm === sNorm || eNorm.includes(sNorm) || sNorm.includes(eNorm);
+                }).length;
 
-            {/* Plaza Central / Cruce Escolar */}
-            <div className="map-central-plaza">
-              <div className="plaza-ring" />
-              <div className="plaza-compass">
-                <span className="plaza-star" aria-hidden="true">🧭</span>
-                <span className="plaza-label">Plaza Central</span>
-              </div>
-            </div>
-          </div>
+                return (
+                  <button
+                    key={nombreSala}
+                    type="button"
+                    className={`map-room map-room-card ${esActiva ? "active-room" : ""} ${!estaFiltrada ? "room-dimmed" : ""}`}
+                    onClick={() => handleSeleccionarSala(nombreSala)}
+                    aria-label={`Espacio: ${info?.titulo || nombreSala}. Ubicación: ${info?.piso}. ${tieneActividad ? `Cuenta con ${eventosContar} ${eventosContar === 1 ? 'actividad programada' : 'actividades programadas'}.` : 'Sin actividades programadas hoy.'} ${esActiva ? 'La mascota Donato se encuentra aquí actualmente.' : 'Presiona Enter para enviar a Donato aquí y ver detalles.'}`}
+                    aria-current={esActiva ? "location" : undefined}
+                  >
+                    {/* Indicador de Puerta / Acceso a la Calle */}
+                    <div className={`room-door-marker door-${salaCoord?.puerta || "bottom"}`} aria-hidden="true" title={salaCoord?.direccionPuerta}>
+                      <span className="door-mat" />
+                      <span className="door-label">🚪 Puerta</span>
+                    </div>
 
-          <div className="map-grid">
-            {Object.keys(COORDENADAS_SALAS).map((nombreSala) => {
-              const info = DETALLE_AULAS[nombreSala];
-              const salaCoord = COORDENADAS_SALAS[nombreSala];
-              const IconComponent = info?.icono || MapPin;
-              const tieneActividad = salasConEventos.has(nombreSala);
-              const esActiva = salaMascota === nombreSala;
-              const estaFiltrada = salasFiltradas.includes(nombreSala);
-
-              const eventosContar = eventosActivos.filter((e) => {
-                const eNorm = normalizarSala(e.lugar);
-                const sNorm = normalizarSala(nombreSala);
-                return eNorm === sNorm || eNorm.includes(sNorm) || sNorm.includes(eNorm);
-              }).length;
-
-              return (
-                <button
-                  key={nombreSala}
-                  type="button"
-                  className={`map-room map-room-card ${esActiva ? "active-room" : ""} ${!estaFiltrada ? "room-dimmed" : ""}`}
-                  onClick={() => handleSeleccionarSala(nombreSala)}
-                  aria-label={`Espacio: ${info?.titulo || nombreSala}. Ubicación: ${info?.piso}. ${tieneActividad ? `Cuenta con ${eventosContar} ${eventosContar === 1 ? 'actividad programada' : 'actividades programadas'}.` : 'Sin actividades programadas hoy.'} ${esActiva ? 'La mascota Donato se encuentra aquí actualmente.' : 'Presiona Enter para enviar a Donato aquí y ver detalles.'}`}
-                  aria-current={esActiva ? "location" : undefined}
-                >
-                  {/* Indicador de Puerta / Acceso a la Calle */}
-                  <div className={`room-door-marker door-${salaCoord?.puerta || "bottom"}`} aria-hidden="true" title={salaCoord?.direccionPuerta}>
-                    <span className="door-mat" />
-                    <span className="door-label">🚪 Puerta</span>
-                  </div>
-
-                  <div className="map-room-header" aria-hidden="true">
-                    <div className="map-room-title">
-                      <div className={`map-room-icon-wrap icon-${info?.colorTema || "blue"}`}>
-                        <IconComponent size={22} />
-                      </div>
-                      <div>
-                        <span className="room-title-text">{nombreSala}</span>
-                        <span className="room-floor-badge">{info?.piso}</span>
+                    <div className="map-room-header" aria-hidden="true">
+                      <div className="map-room-title">
+                        <div className={`map-room-icon-wrap icon-${info?.colorTema || "blue"}`}>
+                          <IconComponent size={22} />
+                        </div>
+                        <div>
+                          <span className="room-title-text">{nombreSala}</span>
+                          <span className="room-floor-badge">{info?.piso}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <p className="map-room-desc" aria-hidden="true">{info?.descripcion}</p>
+                    <p className="map-room-desc" aria-hidden="true">{info?.descripcion}</p>
 
-                  <div className="map-room-footer" aria-hidden="true">
-                    <span className="map-room-tag">
-                      {info?.accesibilidad ? "♿ Accesible" : "Estándar"}
-                    </span>
-                    {tieneActividad && (
-                      <span className="map-room-tag tag-activity">
-                        ⭐ {eventosContar} {eventosContar === 1 ? "actividad" : "actividades"}
+                    <div className="map-room-footer" aria-hidden="true">
+                      <span className="map-room-tag">
+                        {info?.accesibilidad ? "♿ Accesible" : "Estándar"}
                       </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Mascota Tortuga Sabia Donato */}
-          <div
-            className={`turtle-mascot-container ${isWalking ? "is-moving" : "is-stationary"}`}
-            style={{
-              left: `${turtlePos.x}%`,
-              top: `${turtlePos.y}%`
-            }}
-            aria-hidden="true"
-          >
-            {/* Anillos de pulso y localización en el suelo */}
-            <div className="turtle-pulse-ring" />
-            <div className="turtle-glow-base" />
-
-            {/* Globo de diálogo flotante / Estado de Donato (siempre vertical y legible) */}
-            <div className="turtle-speech-bubble">
-              <div className="turtle-badge-header">
-                <span className="turtle-badge-icon">🐢</span>
-                <span className="turtle-badge-name">Donato</span>
-              </div>
-              <span className="turtle-status-text">{estadoDonato}</span>
-              <div className="turtle-bubble-arrow" />
+                      {tieneActividad && (
+                        <span className="map-room-tag tag-activity">
+                          ⭐ {eventosContar} {eventosContar === 1 ? "actividad" : "actividades"}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Cuerpo animado y rotatorio de la Tortuga */}
+            {/* Mascota Tortuga Sabia Donato */}
             <div
-              className="turtle-body-rotator"
+              className={`turtle-mascot-container ${isWalking ? "is-moving" : "is-stationary"}`}
               style={{
-                transform: `rotate(${turtleAngle}deg)`
+                left: `${turtlePos.x}%`,
+                top: `${turtlePos.y}%`
               }}
+              aria-hidden="true"
             >
-              <DonatoAvatar isWalking={isWalking} />
+              {/* Anillos de pulso y localización en el suelo */}
+              <div className="turtle-pulse-ring" />
+              <div className="turtle-glow-base" />
+
+              {/* Globo de diálogo flotante / Estado de Donato (siempre vertical y legible) */}
+              <div className="turtle-speech-bubble">
+                <div className="turtle-badge-header">
+                  <span className="turtle-badge-icon">🐢</span>
+                  <span className="turtle-badge-name">Donato</span>
+                </div>
+                <span className="turtle-status-text">{estadoDonato}</span>
+                <div className="turtle-bubble-arrow" />
+              </div>
+
+              {/* Cuerpo animado y rotatorio de la Tortuga */}
+              <div
+                className="turtle-body-rotator"
+                style={{
+                  transform: `rotate(${turtleAngle}deg)`
+                }}
+              >
+                <DonatoAvatar isWalking={isWalking} />
+              </div>
             </div>
           </div>
         </div>
