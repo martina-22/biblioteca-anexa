@@ -255,15 +255,6 @@ function Catalog({ usuario }) {
     cargarLibros();
   }, [cargarLibros]);
 
-  useEffect(() => {
-    if (cargando) return;
-    if (librosFiltrados.length === 0) {
-      setAnuncioBusqueda(`No se encontraron libros que coincidan con la búsqueda "${busqueda || ""}" o los filtros seleccionados.`);
-    } else {
-      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${librosFiltrados.length} ${librosFiltrados.length === 1 ? 'libro' : 'libros'} en el catálogo.`);
-    }
-  }, [librosFiltrados, busqueda, cargando]);
-
   // Búsqueda por Voz
   const toggleEscucha = () => {
     if (escuchando) {
@@ -310,6 +301,15 @@ function Catalog({ usuario }) {
       return matchQuery && matchCat && matchFormato && matchCiclo;
     });
   }, [libros, busqueda, categoriaSeleccionada, filtroFormato, filtroCiclo]);
+
+  useEffect(() => {
+    if (cargando) return;
+    if (librosFiltrados.length === 0) {
+      setAnuncioBusqueda(`No se encontraron libros que coincidan con la búsqueda "${busqueda || ""}" o los filtros seleccionados.`);
+    } else {
+      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${librosFiltrados.length} ${librosFiltrados.length === 1 ? 'libro' : 'libros'} en el catálogo.`);
+    }
+  }, [librosFiltrados, busqueda, cargando]);
 
   const totalPaginas = Math.ceil(librosFiltrados.length / LIBROS_POR_PAGINA) || 1;
 

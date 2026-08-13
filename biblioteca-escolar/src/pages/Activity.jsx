@@ -271,15 +271,6 @@ function Activity({ usuario }) {
     cargarDatos();
   }, [cargarDatos]);
 
-  useEffect(() => {
-    if (cargando) return;
-    if (eventosFiltrados.length === 0) {
-      setAnuncioBusqueda(`No se encontraron actividades que coincidan con la búsqueda "${busqueda || ""}" o el tipo seleccionado.`);
-    } else {
-      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${eventosFiltrados.length} ${eventosFiltrados.length === 1 ? 'actividad' : 'actividades'} en la agenda.`);
-    }
-  }, [eventosFiltrados, busqueda, cargando]);
-
   const eventosFiltrados = useMemo(() => {
     const query = busqueda.toLowerCase().trim();
     return eventos.filter(({ titulo, lugar, tipo, descripcion }) => {
@@ -291,6 +282,15 @@ function Activity({ usuario }) {
       return matchQuery && matchTipo;
     });
   }, [eventos, busqueda, tipoSeleccionado]);
+
+  useEffect(() => {
+    if (cargando) return;
+    if (eventosFiltrados.length === 0) {
+      setAnuncioBusqueda(`No se encontraron actividades que coincidan con la búsqueda "${busqueda || ""}" o el tipo seleccionado.`);
+    } else {
+      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${eventosFiltrados.length} ${eventosFiltrados.length === 1 ? 'actividad' : 'actividades'} en la agenda.`);
+    }
+  }, [eventosFiltrados, busqueda, cargando]);
 
   const totalPaginas = Math.ceil(eventosFiltrados.length / EVENTOS_POR_PAGINA) || 1;
 
