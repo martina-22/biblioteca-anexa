@@ -417,7 +417,7 @@ function Activity({ usuario }) {
                 key={evento.id}
                 className="event-card"
                 tabIndex={0}
-                aria-label={`Actividad: ${evento.titulo}. Fecha: ${formatearFechaAccesible(evento.fecha)}.${evento.hora ? ` Horario: ${formatearHoraAccesible(evento.hora)}.` : ""} Lugar: ${evento.lugar}. Tipo: ${evento.tipo || "Actividad"}.${evento.descripcion ? ` Descripción: ${evento.descripcion}` : ""}`}
+                aria-label={`Actividad: ${evento.titulo}. Fecha: ${formatearFechaAccesible(evento.fecha)}.${evento.hora ? ` Horario: ${formatearHoraAccesible(evento.hora)}.` : ""} Lugar: ${evento.lugar}. Tipo: ${evento.tipo || "Actividad"}.${evento.participantes ? ` Cupo: ${evento.participantes} participantes.` : ""}${evento.descripcion ? ` Descripción: ${evento.descripcion}` : ""}`}
               >
                 <div aria-hidden="true">
                   <div className="event-header-row">
