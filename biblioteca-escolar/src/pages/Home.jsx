@@ -77,7 +77,7 @@ const PISTAS_JUEGO = [
     salaCorrecta: "Biblioteca",
     pistaExtra: "Pista: Está en la Planta Alta de la escuela.",
     recompensa: "semilla-principito",
-    explicacion: "¡Excelente! En la Biblioteca Central 'Don Juan' tenemos computadoras con cuentos interactivos y audiolibros accesibles."
+    explicacion: "¡Excelente! En la Biblioteca Central tenemos computadoras con cuentos interactivos y audiolibros accesibles."
   },
   {
     pregunta: "Caperucita Roja quiere sentarse a la sombra de los árboles a leer un cuento de la selva bajo el sol. ¿Dónde está?",
@@ -619,6 +619,54 @@ function Home({ usuario }) {
                 </span>
               )}
             </div>
+
+            {/* Listado de Opciones para Responder */}
+            {!juegoAcierto && (
+              <div style={{ marginTop: "1.25rem", borderTop: "1px solid rgba(255,255,255,0.15)", paddingTop: "1rem" }}>
+                <p style={{ margin: "0 0 0.75rem", fontSize: "0.88rem", fontWeight: "700", opacity: 0.9 }}>
+                  Seleccioná la respuesta en la lista:
+                </p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "0.6rem" }}>
+                  {Object.keys(COORDENADAS_SALAS).map((nombreSala) => {
+                    const infoSalaDet = DETALLE_AULAS[nombreSala];
+                    return (
+                      <button
+                        key={nombreSala}
+                        type="button"
+                        onClick={() => handleSeleccionarSala(nombreSala)}
+                        style={{
+                          background: "rgba(255, 255, 255, 0.1)",
+                          border: "1px solid rgba(255, 255, 255, 0.3)",
+                          color: "#ffffff",
+                          padding: "0.55rem 0.75rem",
+                          borderRadius: "8px",
+                          fontSize: "0.85rem",
+                          fontWeight: "600",
+                          textAlign: "left",
+                          cursor: "pointer",
+                          transition: "all 0.15s ease",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.4rem"
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = "rgba(255, 255, 255, 0.25)";
+                          e.currentTarget.style.borderColor = "#ffffff";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = "rgba(255, 255, 255, 0.1)";
+                          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.3)";
+                        }}
+                        aria-label={`Responder: ${infoSalaDet?.titulo || nombreSala}`}
+                      >
+                        <span aria-hidden="true">📍 </span>
+                        <span>{nombreSala}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {juegoFeedback && (
               <div className={`game-feedback ${juegoAcierto ? "success" : "error"}`} role="status">
