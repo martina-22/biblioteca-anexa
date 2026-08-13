@@ -104,38 +104,38 @@ const PISTAS_JUEGO = [
 
 const COORDENADAS_SALAS = {
   "Entrada": {
-    visual: { x: 16, y: 22 },
-    calle: { x: 32, y: 22 },
+    visual: { x: 16.66, y: 25 },
+    calle: { x: 33.33, y: 25 },
     puerta: "right",
     direccionPuerta: "Salida hacia Calle Oeste"
   },
   "Patio Central": {
-    visual: { x: 50, y: 22 },
-    calle: { x: 50, y: 36 },
+    visual: { x: 50, y: 25 },
+    calle: { x: 50, y: 38 },
     puerta: "bottom",
     direccionPuerta: "Acceso por Plaza Central"
   },
   "Aulas 3-4": {
-    visual: { x: 84, y: 22 },
-    calle: { x: 68, y: 22 },
+    visual: { x: 83.33, y: 25 },
+    calle: { x: 66.66, y: 25 },
     puerta: "left",
     direccionPuerta: "Salida hacia Calle Este"
   },
   "Aulas 1-2": {
-    visual: { x: 16, y: 74 },
-    calle: { x: 32, y: 74 },
+    visual: { x: 16.66, y: 75 },
+    calle: { x: 33.33, y: 75 },
     puerta: "right",
     direccionPuerta: "Salida hacia Calle Oeste"
   },
   "Biblioteca": {
-    visual: { x: 50, y: 74 },
-    calle: { x: 50, y: 64 },
+    visual: { x: 50, y: 75 },
+    calle: { x: 50, y: 62 },
     puerta: "top",
     direccionPuerta: "Acceso Principal por Plaza Central"
   },
   "Cafetería": {
-    visual: { x: 84, y: 74 },
-    calle: { x: 68, y: 74 },
+    visual: { x: 83.33, y: 75 },
+    calle: { x: 66.66, y: 75 },
     puerta: "left",
     direccionPuerta: "Salida hacia Calle Este"
   }
@@ -322,8 +322,8 @@ function Home({ usuario }) {
 
     // 2. Si cambiamos de columna (x diferente), transitar por la Avenida Central
     if (c1.x !== c2.x) {
-      // Si cruzamos de oeste a este o viceversa, pasar por la Plaza Central (x: 50)
-      if ((c1.x === 32 && c2.x === 68) || (c1.x === 68 && c2.x === 32)) {
+      // Si cruzamos entre el lado oeste y el este o viceversa, pasar por la Plaza Central (x: 50)
+      if ((c1.x < 45 && c2.x > 55) || (c1.x > 55 && c2.x < 45)) {
         pasos.push({ x: 50, y: 50 });
       }
       pasos.push({ x: c2.x, y: 50 });
@@ -705,6 +705,11 @@ function Home({ usuario }) {
             <CalendarDays size={16} aria-hidden="true" />
             <span>Con Actividades Hoy ({salasConEventos.size})</span>
           </button>
+        </div>
+
+        {/* Indicador de Desplazamiento para Dispositivos Móviles */}
+        <div className="mobile-scroll-hint" aria-hidden="true">
+          <span>👆 Deslizá con el dedo para recorrer el plano o tocá las salas abajo</span>
         </div>
 
         {/* Canvas del Plano Escolar */}

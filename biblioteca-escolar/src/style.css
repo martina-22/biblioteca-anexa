@@ -1083,7 +1083,7 @@ body.high-contrast-mode .toast-close:hover {
 /* Red de Calles y Pasillos Arquitectónicos */
 .map-hallways {
   position: absolute;
-  inset: 0;
+  inset: 2.25rem 2rem;
   pointer-events: none;
   z-index: 1;
 }
@@ -1105,10 +1105,10 @@ body.high-contrast-mode .toast-close:hover {
 /* Avenida Central Horizontal */
 .map-corridor-h {
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: 0;
+  right: 0;
   top: 50%;
-  height: 54px;
+  height: 52px;
   background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 50%, #e2e8f0 100%);
   border-top: 3px solid #94a3b8;
   border-bottom: 3px solid #94a3b8;
@@ -1134,9 +1134,9 @@ body.high-contrast-mode .toast-close:hover {
 /* Calles Verticales */
 .map-corridor-v {
   position: absolute;
-  top: 4%;
-  bottom: 4%;
-  width: 52px;
+  top: 0;
+  bottom: 0;
+  width: 48px;
   background: linear-gradient(90deg, #e2e8f0 0%, #cbd5e1 50%, #e2e8f0 100%);
   border-left: 3px solid #94a3b8;
   border-right: 3px solid #94a3b8;
@@ -1145,12 +1145,12 @@ body.high-contrast-mode .toast-close:hover {
 }
 
 .map-corridor-v-west {
-  left: 32%;
+  left: calc((100% - 7rem) / 3 + 1.75rem);
   transform: translateX(-50%);
 }
 
 .map-corridor-v-east {
-  left: 68%;
+  left: calc(2 * (100% - 7rem) / 3 + 5.25rem);
   transform: translateX(-50%);
 }
 
@@ -1177,15 +1177,16 @@ body.high-contrast-mode .toast-close:hover {
   height: 44px;
   justify-content: center;
   align-items: center;
+  z-index: 3;
 }
 
 .crosswalk-west {
-  left: 32%;
+  left: calc((100% - 7rem) / 3 + 1.75rem);
   transform: translate(-50%, -50%);
 }
 
 .crosswalk-east {
-  left: 68%;
+  left: calc(2 * (100% - 7rem) / 3 + 5.25rem);
   transform: translate(-50%, -50%);
 }
 
@@ -1218,7 +1219,7 @@ body.high-contrast-mode .toast-close:hover {
 
 .street-signboard-h {
   top: 6px;
-  left: 8%;
+  left: 4%;
 }
 
 .street-signboard-v {
@@ -1234,8 +1235,8 @@ body.high-contrast-mode .toast-close:hover {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 100px;
-  height: 100px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   background: radial-gradient(circle, #f1f5f9 0%, #cbd5e1 75%, #94a3b8 100%);
   border: 3px solid #64748b;
@@ -1643,16 +1644,59 @@ body.high-contrast-mode .toast-close:hover {
   border-color: var(--color-primary-600);
 }
 
-/* Adaptación responsive para pantallas más chicas */
+/* Indicador sutil de scroll para celulares */
+.mobile-scroll-hint {
+  display: none;
+  background: var(--color-primary-50);
+  border: 1px solid var(--color-primary-200);
+  color: var(--color-primary-800);
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+/* Adaptación responsive para tablets y celulares */
 @media (max-width: 900px) {
+  .mobile-scroll-hint {
+    display: block;
+  }
+
+  .school-map-card {
+    padding: 1.5rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .map-floor-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.4rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .map-floor-tab {
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    padding: 0.45rem 0.85rem;
+  }
+
   .map-canvas-container {
     padding: 1.25rem;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .map-hallways {
+    inset: 1.25rem;
+    min-width: 660px;
   }
 
   .map-grid {
     gap: 3.5rem 2rem;
-    min-width: 600px;
+    min-width: 660px;
   }
 
   .map-corridor-h {
@@ -1660,12 +1704,107 @@ body.high-contrast-mode .toast-close:hover {
   }
 
   .map-corridor-v {
-    width: 44px;
+    width: 40px;
+  }
+
+  .map-corridor-v-west,
+  .crosswalk-west {
+    left: calc((100% - 4rem) / 3 + 1rem);
+  }
+
+  .map-corridor-v-east,
+  .crosswalk-east {
+    left: calc(2 * (100% - 4rem) / 3 + 3rem);
   }
 
   .map-central-plaza {
     width: 80px;
     height: 80px;
+  }
+
+  .map-quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .map-nav-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    padding: 0.45rem 0.5rem;
+  }
+}
+
+/* Celulares (pantallas pequeñas) */
+@media (max-width: 640px) {
+  .school-map-card {
+    padding: 1.25rem 0.85rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .section-title-wrap h2 {
+    font-size: 1.2rem;
+  }
+
+  .section-title-wrap p {
+    font-size: 0.85rem;
+  }
+
+  .map-canvas-container {
+    padding: 1rem 0.75rem;
+    min-height: 440px;
+    border-radius: var(--radius-lg);
+  }
+
+  .map-hallways {
+    inset: 1rem 0.75rem;
+    min-width: 640px;
+  }
+
+  .map-grid {
+    min-width: 640px;
+    min-height: 420px;
+    gap: 3rem 1.75rem;
+  }
+
+  .map-room-card {
+    padding: 0.85rem 0.75rem;
+  }
+
+  .room-title-text {
+    font-size: 0.92rem;
+  }
+
+  .map-room-desc {
+    font-size: 0.75rem;
+    margin: 0.25rem 0 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .map-quick-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .map-nav-btn {
+    font-size: 0.76rem;
+    padding: 0.5rem 0.35rem;
+  }
+
+  .turtle-mascot-container {
+    width: 60px;
+    height: 60px;
+  }
+
+  .turtle-speech-bubble {
+    max-width: 135px;
+    font-size: 0.7rem;
+    padding: 4px 6px;
+    top: -46px;
   }
 }
 
