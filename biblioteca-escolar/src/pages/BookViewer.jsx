@@ -14,6 +14,7 @@ function BookViewer() {
   const [highlightedWordIndex, setHighlightedWordIndex] = useState(-1);
   const [viewerFontSize, setViewerFontSize] = useState(18);
   const [playbackRate, setPlaybackRate] = useState(1.0);
+  const [anuncioFicha, setAnuncioFicha] = useState("");
 
   useEffect(() => {
     const cargarLibro = async () => {
@@ -22,6 +23,9 @@ function BookViewer() {
         const todos = await obtenerLibros();
         const encontrado = todos.find((l) => l.id === bookId);
         setLibro(encontrado);
+        if (encontrado) {
+          setAnuncioFicha(`Se cargó la ficha del libro: ${encontrado.titulo}, escrito por ${encontrado.autor}. Categoría: ${encontrado.categoria}. ${encontrado.esDigital ? "Formato digital con opción de lectura en voz alta." : "Disponible en formato físico para solicitar en biblioteca."}`);
+        }
       } catch (e) {
         console.error(e);
         showToast("No se pudo cargar el libro digital.", "error");
@@ -136,6 +140,11 @@ function BookViewer() {
 
   return (
     <div className="viewer-page">
+      {/* Región viva de anuncio automático para lectores de pantalla */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {anuncioFicha}
+      </div>
+
       <div className="viewer-header-nav">
         <Link to="/catalog" className="back-link-btn" aria-label="Volver al catálogo de libros">
           <ArrowLeft size={18} aria-hidden="true" />
@@ -145,20 +154,26 @@ function BookViewer() {
 
       <div className="viewer-container">
         {/* Barra Lateral Izquierda con Información y Controles */}
-        <aside className="viewer-sidebar">
-          <div className="viewer-cover-wrapper">
-            <img
-              src={libro.imagen || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80"}
-              alt={`Portada de ${libro.titulo}`}
-            />
-          </div>
+        <aside
+          className="viewer-sidebar"
+          tabIndex={0}
+          aria-label={`Ficha técnica de: ${libro.titulo}. Autor: ${libro.autor}. Categoría: ${libro.categoria}. ${libro.esDigital ? "Formato: Digital y audiolibro." : "Formato: Libro impreso."}`}
+        >
+          <div aria-hidden="true">
+            <div className="viewer-cover-wrapper">
+              <img
+                src={libro.imagen || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80"}
+                alt={`Portada de ${libro.titulo}`}
+              />
+            </div>
 
-          <h2 style={{ fontSize: "1.3rem", marginBottom: "0.25rem" }}>{libro.titulo}</h2>
-          <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", margin: "0 0 1rem" }}>Por {libro.autor}</p>
+            <h2 style={{ fontSize: "1.3rem", marginBottom: "0.25rem" }}>{libro.titulo}</h2>
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", margin: "0 0 1rem" }}>Por {libro.autor}</p>
 
-          <div className="book-tags">
-            <span className="book-tag"><span className="sr-only">Categoría: </span>{libro.categoria}</span>
-            {libro.esDigital && <span className="book-tag tag-digital"><span className="sr-only">Formato: </span>Cuento Digital Curado</span>}
+            <div className="book-tags">
+              <span className="book-tag">Categoría: {libro.categoria}</span>
+              {libro.esDigital && <span className="book-tag tag-digital">Digital / Audio</span>}
+            </div>
           </div>
 
           {libro.contenidoDigital ? (
@@ -239,10 +254,9 @@ function BookViewer() {
               </div>
             </div>
           ) : (
-            <div style={{ background: "var(--color-bg-app)", padding: "1rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", marginTop: "1.5rem" }}>
+            <div style={{ background: "var(--color-bg-app)", padding: "1rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", marginTop: "1.5rem" }} aria-hidden="true">
               <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--color-text-muted)" }}>
-                <span aria-hidden="true">📖 </span>
-                <span>Este libro está disponible en formato físico para préstamo en la biblioteca escolar.</span>
+                📖 Este libro está disponible en formato físico para préstamo en la biblioteca escolar.
               </p>
             </div>
           )}
@@ -252,12 +266,12 @@ function BookViewer() {
         <main className="viewer-content-card">
           {libro.contenidoDigital ? (
             <article className="story-reader">
-              <header className="story-header">
+              <header className="story-header" aria-hidden="true">
                 <BookOpen size={24} color="var(--color-primary-600)" aria-hidden="true" />
                 <h1 style={{ fontSize: "1.75rem", margin: 0 }}>{libro.titulo}</h1>
               </header>
 
-              <div className="story-body" style={{ fontSize: `${viewerFontSize}px` }}>
+              <div className="story-body" style={{ fontSize: `${viewerFontSize}px` }} tabIndex={0} aria-label="Texto del cuento:">
                 {parrafosConPalabras.map((parrafoWords, pIdx) => (
                   <p key={pIdx} className="story-paragraph">
                     {parrafoWords.map((wordObj) => {
@@ -275,7 +289,7 @@ function BookViewer() {
                 ))}
               </div>
 
-              <footer style={{ marginTop: "3rem", padding: "1.5rem", background: "var(--color-bg-app)", borderRadius: "var(--radius-md)", textAlign: "center", border: "1px solid var(--color-border)" }}>
+              <footer style={{ marginTop: "3rem", padding: "1.5rem", background: "var(--color-bg-app)", borderRadius: "var(--radius-md)", textAlign: "center", border: "1px solid var(--color-border)" }} aria-hidden="true">
                 <Sparkles size={24} color="var(--color-primary-600)" aria-hidden="true" style={{ margin: "0 auto 0.5rem" }} />
                 <p style={{ margin: 0, fontWeight: "600" }}>
                   ¡Llegaste al final de la lectura! Esperamos que hayas disfrutado de este cuento.
@@ -283,36 +297,42 @@ function BookViewer() {
               </footer>
             </article>
           ) : (
-            <div className="physical-info-pane">
-              <h2 style={{ fontSize: "1.4rem", marginBottom: "1.5rem" }}>
-                ¿Cómo solicitar y leer este libro en la Escuela Anexa?
-              </h2>
-              <div style={{ display: "grid", gap: "1.25rem" }}>
-                <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
-                  <h3 style={{ fontSize: "1.1rem", margin: "0 0 0.4rem", color: "var(--color-primary-800)" }}>
-                    1. Ubicá la Biblioteca en el Plano
-                  </h3>
-                  <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    La Biblioteca Central se encuentra en la planta alta de la Escuela Anexa (podés consultar el mapa interactivo en Inicio).
-                  </p>
-                </div>
+            <div
+              className="physical-info-pane"
+              tabIndex={0}
+              aria-label={`Instrucciones para solicitar el libro impreso: ${libro.titulo}. Paso 1: Ubicar la Biblioteca Central en la Planta Alta de la escuela. Paso 2: Presentar tu carnet escolar al bibliotecario y solicitar el libro de ${libro.autor}. Paso 3: Retirarlo para sala de lectura silenciosa durante los recreos o llevarlo a tu hogar por un plazo de 7 días.`}
+            >
+              <div aria-hidden="true">
+                <h2 style={{ fontSize: "1.4rem", marginBottom: "1.5rem" }}>
+                  ¿Cómo solicitar y leer este libro en la Escuela Anexa?
+                </h2>
+                <div style={{ display: "grid", gap: "1.25rem" }}>
+                  <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
+                    <h3 style={{ fontSize: "1.1rem", margin: "0 0 0.4rem", color: "var(--color-primary-800)" }}>
+                      1. Ubicá la Biblioteca en el Plano
+                    </h3>
+                    <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                      La Biblioteca Central se encuentra en la planta alta de la Escuela Anexa (podés consultar el mapa interactivo en Inicio).
+                    </p>
+                  </div>
 
-                <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
-                  <h3 style={{ fontSize: "1.1rem", margin: "0 0 0.4rem", color: "var(--color-primary-800)" }}>
-                    2. Pedilo al Bibliotecario
-                  </h3>
-                  <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    Presentá tu carnet escolar y solicitá el ejemplar: <strong>{libro.titulo}</strong> de <strong>{libro.autor}</strong>.
-                  </p>
-                </div>
+                  <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
+                    <h3 style={{ fontSize: "1.1rem", margin: "0 0 0.4rem", color: "var(--color-primary-800)" }}>
+                      2. Pedilo al Bibliotecario
+                    </h3>
+                    <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                      Presentá tu carnet escolar y solicitá el ejemplar: <strong>{libro.titulo}</strong> de <strong>{libro.autor}</strong>.
+                    </p>
+                  </div>
 
-                <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
-                  <h3 style={{ fontSize: "1.1rem", margin: "0 0 0.4rem", color: "var(--color-primary-800)" }}>
-                    3. Modalidad de Préstamo
-                  </h3>
-                  <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    Podés disfrutarlo en la sala de lectura silenciosa durante los recreos o llevarlo a tu hogar por un plazo de 7 días.
-                  </p>
+                  <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
+                    <h3 style={{ fontSize: "1.1rem", margin: "0 0 0.4rem", color: "var(--color-primary-800)" }}>
+                      3. Modalidad de Préstamo
+                    </h3>
+                    <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                      Podés disfrutarlo en la sala de lectura silenciosa durante los recreos o llevarlo a tu hogar por un plazo de 7 días.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

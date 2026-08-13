@@ -228,15 +228,13 @@ function Accessibility({
             Aplica una tipografía con espaciado y caracteres diferenciados para reducir la fatiga visual y facilitar la lectura en personas con dislexia.
           </p>
 
-          <label
-            className="switch"
-            aria-label={`Fuente de lectura fácil: ${dyslexiaFont ? "activada" : "desactivada"}`}
-          >
+          <label className="switch">
             <input
               type="checkbox"
               role="switch"
               checked={dyslexiaFont}
               aria-checked={dyslexiaFont}
+              aria-label={`Fuente de lectura fácil: ${dyslexiaFont ? "activada" : "desactivada"}`}
               aria-describedby={dyslexiaHelpId}
               onChange={(e) => toggleDyslexia(e.target.checked)}
             />
@@ -255,15 +253,13 @@ function Accessibility({
             Maximiza la legibilidad con fondos de alto contraste, bordes gruesos y textos nítidos según los lineamientos de baja visión.
           </p>
 
-          <label
-            className="switch"
-            aria-label={`Modo de alto contraste: ${highContrast ? "activado" : "desactivado"}`}
-          >
+          <label className="switch">
             <input
               type="checkbox"
               role="switch"
               checked={highContrast}
               aria-checked={highContrast}
+              aria-label={`Modo de alto contraste: ${highContrast ? "activado" : "desactivado"}`}
               aria-describedby={contrastHelpId}
               onChange={(e) => toggleHighContrast(e.target.checked)}
             />
@@ -282,15 +278,13 @@ function Accessibility({
             Desactiva los efectos de movimiento y desplazamientos continuos de la tortuga para personas con sensibilidad vestibular o mareo por movimiento.
           </p>
 
-          <label
-            className="switch"
-            aria-label={`Reducción de animaciones: ${reducedMotion ? "activada" : "desactivada"}`}
-          >
+          <label className="switch">
             <input
               type="checkbox"
               role="switch"
               checked={reducedMotion}
               aria-checked={reducedMotion}
+              aria-label={`Reducción de animaciones: ${reducedMotion ? "activada" : "desactivada"}`}
               aria-describedby={motionHelpId}
               onChange={(e) => toggleReducedMotion(e.target.checked)}
             />

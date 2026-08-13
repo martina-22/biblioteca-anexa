@@ -397,55 +397,49 @@ function Activity({ usuario }) {
         <>
           <div className="activities-grid">
             {eventosPaginados.map((evento) => (
-              <article key={evento.id} className="event-card">
-                <div className="event-header-row">
-                  <h3 className="event-title">{evento.titulo}</h3>
-                  <span
-                    className="event-type-badge"
-                    aria-label={`Tipo de actividad: ${evento.tipo || "Actividad"}`}
-                  >
-                    <span aria-hidden="true">{evento.tipo || "Actividad"}</span>
-                  </span>
-                </div>
+              <article
+                key={evento.id}
+                className="event-card"
+                tabIndex={0}
+                aria-label={`Actividad: ${evento.titulo}. Fecha: ${formatearFechaAccesible(evento.fecha)}.${evento.hora ? ` Horario: ${formatearHoraAccesible(evento.hora)}.` : ""} Lugar: ${evento.lugar}. Tipo: ${evento.tipo || "Actividad"}.${evento.descripcion ? ` Descripción: ${evento.descripcion}` : ""}`}
+              >
+                <div aria-hidden="true">
+                  <div className="event-header-row">
+                    <h3 className="event-title">{evento.titulo}</h3>
+                    <span
+                      className="event-type-badge"
+                    >
+                      <span>{evento.tipo || "Actividad"}</span>
+                    </span>
+                  </div>
 
-                <div className="event-meta">
-                  <div
-                    className="event-meta-item"
-                    aria-label={`Fecha: ${formatearFechaAccesible(evento.fecha)}`}
-                  >
-                    <CalendarDays className="event-meta-icon" aria-hidden="true" />
-                    <span aria-hidden="true">{formatearFechaVisual(evento.fecha)}</span>
-                  </div>
-                  {evento.hora && (
-                    <div
-                      className="event-meta-item"
-                      aria-label={`Horario: ${formatearHoraAccesible(evento.hora)}`}
-                    >
-                      <Clock className="event-meta-icon" aria-hidden="true" />
-                      <span aria-hidden="true">{evento.hora} hs</span>
+                  <div className="event-meta">
+                    <div className="event-meta-item">
+                      <CalendarDays className="event-meta-icon" />
+                      <span>{formatearFechaVisual(evento.fecha)}</span>
                     </div>
-                  )}
-                  <div
-                    className="event-meta-item"
-                    aria-label={`Ubicación escolar: ${evento.lugar}`}
-                  >
-                    <MapPin className="event-meta-icon" aria-hidden="true" />
-                    <span aria-hidden="true">{evento.lugar}</span>
-                  </div>
-                  {evento.participantes && (
-                    <div
-                      className="event-meta-item"
-                      aria-label={`Capacidad: ${evento.participantes} participantes`}
-                    >
-                      <Users className="event-meta-icon" aria-hidden="true" />
-                      <span aria-hidden="true">Cupo: {evento.participantes} participantes</span>
+                    {evento.hora && (
+                      <div className="event-meta-item">
+                        <Clock className="event-meta-icon" />
+                        <span>{evento.hora} hs</span>
+                      </div>
+                    )}
+                    <div className="event-meta-item">
+                      <MapPin className="event-meta-icon" />
+                      <span>{evento.lugar}</span>
                     </div>
+                    {evento.participantes && (
+                      <div className="event-meta-item">
+                        <Users className="event-meta-icon" />
+                        <span>Cupo: {evento.participantes} participantes</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {evento.descripcion && (
+                    <p className="event-description">{evento.descripcion}</p>
                   )}
                 </div>
-
-                {evento.descripcion && (
-                  <p className="event-description">{evento.descripcion}</p>
-                )}
 
                 {esBibliotecario && (
                   <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "auto", paddingTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
