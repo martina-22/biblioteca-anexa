@@ -305,7 +305,7 @@ function Catalog({ usuario }) {
   useEffect(() => {
     if (cargando) return;
     if (librosFiltrados.length === 0) {
-      setAnuncioBusqueda(`No se encontraron libros que coincidan con la búsqueda "${busqueda || ""}" o los filtros seleccionados.`);
+      setAnuncioBusqueda("No hay resultados. No se encontraron libros que coincidan con la búsqueda.");
     } else {
       setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${librosFiltrados.length} ${librosFiltrados.length === 1 ? 'libro' : 'libros'} en el catálogo.`);
     }
@@ -353,7 +353,7 @@ function Catalog({ usuario }) {
   return (
     <div className="catalog-page">
       {/* Región viva de anuncio para lectores de pantalla */}
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <div id="status-busqueda" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {anuncioBusqueda}
       </div>
 
@@ -386,6 +386,7 @@ function Catalog({ usuario }) {
             setPaginaActual(1);
           }}
           aria-label="Buscar en el catálogo"
+          aria-describedby="status-busqueda"
         />
         {busqueda && (
           <button

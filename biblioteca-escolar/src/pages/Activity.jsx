@@ -286,7 +286,7 @@ function Activity({ usuario }) {
   useEffect(() => {
     if (cargando) return;
     if (eventosFiltrados.length === 0) {
-      setAnuncioBusqueda(`No se encontraron actividades que coincidan con la búsqueda "${busqueda || ""}" o el tipo seleccionado.`);
+      setAnuncioBusqueda("No hay resultados. No se encontraron actividades que coincidan con la búsqueda.");
     } else {
       setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${eventosFiltrados.length} ${eventosFiltrados.length === 1 ? 'actividad' : 'actividades'} en la agenda.`);
     }
@@ -326,7 +326,7 @@ function Activity({ usuario }) {
   return (
     <div className="activities-page">
       {/* Región viva de anuncio para lectores de pantalla */}
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <div id="status-actividades" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {anuncioBusqueda}
       </div>
 
@@ -359,6 +359,7 @@ function Activity({ usuario }) {
             setPaginaActual(1);
           }}
           aria-label="Buscar actividades"
+          aria-describedby="status-actividades"
         />
         {busqueda && (
           <button
