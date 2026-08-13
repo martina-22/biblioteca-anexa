@@ -244,6 +244,7 @@ function Activity({ usuario }) {
 
   const [ubicaciones, setUbicaciones] = useState([]);
   const [tiposEvento, setTiposEvento] = useState(["Lectura", "Taller", "Evento"]);
+  const [anuncioBusqueda, setAnuncioBusqueda] = useState("");
 
   const esBibliotecario = Boolean(usuario);
 
@@ -269,6 +270,15 @@ function Activity({ usuario }) {
   useEffect(() => {
     cargarDatos();
   }, [cargarDatos]);
+
+  useEffect(() => {
+    if (cargando) return;
+    if (eventosFiltrados.length === 0) {
+      setAnuncioBusqueda(`No se encontraron actividades que coincidan con la búsqueda "${busqueda || ""}" o el tipo seleccionado.`);
+    } else {
+      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${eventosFiltrados.length} ${eventosFiltrados.length === 1 ? 'actividad' : 'actividades'} en la agenda.`);
+    }
+  }, [eventosFiltrados, busqueda, cargando]);
 
   const eventosFiltrados = useMemo(() => {
     const query = busqueda.toLowerCase().trim();
@@ -315,6 +325,11 @@ function Activity({ usuario }) {
 
   return (
     <div className="activities-page">
+      {/* Región viva de anuncio para lectores de pantalla */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {anuncioBusqueda}
+      </div>
+
       <div className="section-header-row">
         <div className="section-title-wrap">
           <h2>

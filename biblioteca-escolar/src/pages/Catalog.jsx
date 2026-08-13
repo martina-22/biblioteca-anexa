@@ -234,6 +234,7 @@ function Catalog({ usuario }) {
 
   const [escuchando, setEscuchando] = useState(false);
   const [reconocedor, setReconocedor] = useState(null);
+  const [anuncioBusqueda, setAnuncioBusqueda] = useState("");
 
   const esBibliotecario = Boolean(usuario);
 
@@ -253,6 +254,15 @@ function Catalog({ usuario }) {
   useEffect(() => {
     cargarLibros();
   }, [cargarLibros]);
+
+  useEffect(() => {
+    if (cargando) return;
+    if (librosFiltrados.length === 0) {
+      setAnuncioBusqueda(`No se encontraron libros que coincidan con la búsqueda "${busqueda || ""}" o los filtros seleccionados.`);
+    } else {
+      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${librosFiltrados.length} ${librosFiltrados.length === 1 ? 'libro' : 'libros'} en el catálogo.`);
+    }
+  }, [librosFiltrados, busqueda, cargando]);
 
   // Búsqueda por Voz
   const toggleEscucha = () => {
@@ -342,6 +352,11 @@ function Catalog({ usuario }) {
 
   return (
     <div className="catalog-page">
+      {/* Región viva de anuncio para lectores de pantalla */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {anuncioBusqueda}
+      </div>
+
       <div className="section-header-row">
         <div className="section-title-wrap">
           <h2>
