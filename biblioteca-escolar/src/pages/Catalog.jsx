@@ -504,40 +504,53 @@ function Catalog({ usuario }) {
       ) : (
         <>
           <div className="books-grid">
-            {librosPaginados.map((libro) => (
-              <article key={libro.id} className="book-card">
-                <div className="book-cover-container">
-                  <img
-                    src={libro.imagen || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80"}
-                    alt={`Portada del libro ${libro.titulo}`}
-                    loading="lazy"
-                  />
-                  <span
-                    className={`book-availability-badge ${libro.disponible !== false ? "badge-available" : "badge-unavailable"}`}
-                    aria-label={`Disponibilidad: ${libro.disponible !== false ? "Disponible en biblioteca" : "En préstamo actualmente"}`}
-                  >
-                    <span aria-hidden="true">{libro.disponible !== false ? "Disponible" : "En préstamo"}</span>
-                  </span>
-                </div>
+            {librosPaginados.map((libro) => {
+              const disponible = libro.disponible !== false;
+              const disponibilidadText = disponible
+                ? (libro.esDigital ? "Disponible digitalmente" : "Disponible en biblioteca")
+                : "Prestado actualmente";
 
-                <div className="book-info">
-                  <h3 className="book-title">{libro.titulo}</h3>
-                  <p className="book-author">Por {libro.autor}</p>
+              return (
+                <article
+                  key={libro.id}
+                  className="book-card"
+                  tabIndex={0}
+                  aria-label={`Libro: ${libro.titulo}. Autor: ${libro.autor}. Categoría: ${libro.categoria}.${libro.ciclo ? ` Recomendado para: ${libro.ciclo}.` : ""} Estado: ${disponibilidadText}.`}
+                >
+                  <div aria-hidden="true">
+                    <div className="book-cover-container">
+                      <img
+                        src={libro.imagen || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80"}
+                        alt={`Portada del libro ${libro.titulo}`}
+                        loading="lazy"
+                      />
+                      <span
+                        className={`book-availability-badge ${disponible ? "badge-available" : "badge-unavailable"}`}
+                      >
+                        <span>{disponible ? "Disponible" : "En préstamo"}</span>
+                      </span>
+                    </div>
 
-                  <div className="book-tags">
-                    <span className="book-tag" aria-label={`Categoría: ${libro.categoria}`}>
-                      <span aria-hidden="true">{libro.categoria}</span>
-                    </span>
-                    {libro.ciclo && (
-                      <span className="book-tag" aria-label={`Ciclo escolar: ${libro.ciclo}`}>
-                        <span aria-hidden="true">{libro.ciclo}</span>
-                      </span>
-                    )}
-                    {libro.esDigital && (
-                      <span className="book-tag tag-digital" aria-label="Formato: Cuento digital y audiolibro">
-                        <span aria-hidden="true">Digital / Audio</span>
-                      </span>
-                    )}
+                    <div className="book-info">
+                      <h3 className="book-title">{libro.titulo}</h3>
+                      <p className="book-author">Por {libro.autor}</p>
+
+                      <div className="book-tags">
+                        <span className="book-tag">
+                          <span>{libro.categoria}</span>
+                        </span>
+                        {libro.ciclo && (
+                          <span className="book-tag">
+                            <span>{libro.ciclo}</span>
+                          </span>
+                        )}
+                        {libro.esDigital && (
+                          <span className="book-tag tag-digital">
+                            <span>Digital / Audio</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="book-actions">
@@ -562,9 +575,9 @@ function Catalog({ usuario }) {
                       </button>
                     )}
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
 
           {/* Paginación */}
