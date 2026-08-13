@@ -8,7 +8,7 @@ export default function EmptyState({
   onAction,
 }) {
   return (
-    <div className="empty-state" role="status">
+    <div className="empty-state" role="alert" aria-live="assertive">
       <div className="empty-state-icon-wrap" aria-hidden="true">
         <Icon size={44} className="empty-state-icon" />
       </div>

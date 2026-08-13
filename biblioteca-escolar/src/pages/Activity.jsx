@@ -400,8 +400,8 @@ function Activity({ usuario }) {
         </div>
       ) : eventosFiltrados.length === 0 ? (
         <EmptyState
-          title="No encontramos actividades programadas"
-          description="Probá buscando con otras palabras clave o cambiando el tipo de actividad seleccionado."
+          title="No hay resultados"
+          description="No encontramos actividades que coincidan con tu búsqueda. Intentá buscando con otras palabras clave o cambiando el tipo de actividad seleccionado."
           actionText="Ver todas las actividades"
           onAction={() => {
             setBusqueda("");

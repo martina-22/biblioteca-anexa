@@ -496,8 +496,8 @@ function Catalog({ usuario }) {
         </div>
       ) : librosFiltrados.length === 0 ? (
         <EmptyState
-          title="No encontramos libros que coincidan"
-          description="Intentá buscar con otros términos, seleccionando otra categoría o restableciendo los filtros."
+          title="No hay resultados"
+          description="No encontramos libros que coincidan con tu búsqueda. Intentá buscar con otros términos, seleccionando otra categoría o restableciendo los filtros."
           actionText="Restablecer todos los filtros"
           onAction={handleResetFilters}
         />
