@@ -1,105 +1,137 @@
+import { useEffect, useState, useMemo, useCallback } from "react";
 import {
-  CalendarDays, Clock, MapPin, Users, Search, X,
+  CalendarDays, Clock, MapPin, Users, Search, X, Plus, Edit3, Trash2
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { useEffect, useState, useMemo, useCallback, useRef } from "react";
-import { obtenerEventos, actualizarEvento, eliminarEvento } from "../services/eventService";
+import {
+  obtenerEventos,
+  actualizarEvento,
+  eliminarEvento,
+  obtenerUbicaciones,
+  obtenerTiposActividad
+} from "../services/eventService";
+import {
+  formatearFechaAccesible,
+  formatearHoraAccesible,
+  formatearFechaVisual
+} from "../services/accessibilityService";
+import { EventSkeleton } from "../components/Skeleton";
+import EmptyState from "../components/EmptyState";
+import Modal from "../components/Modal";
+import { useToast } from "../components/Toast";
 
 const EVENTOS_POR_PAGINA = 6;
-const TIPOS_EVENTO = ["Lectura", "Taller", "Evento"];
 
-const formatearFecha = (fecha) =>
-  new Date(fecha + "T00:00:00").toLocaleDateString("es-AR", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric",
-  });
-
-function FormularioEdicion({ evento, onGuardar, onEliminar, primerCampoRef }) {
+function FormularioEdicionEvento({ evento, onGuardar, onEliminar, onCancelar, ubicaciones, tipos }) {
   const [formData, setFormData] = useState({ ...evento });
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const setField = useCallback((campo, valor) =>
     setFormData((prev) => ({ ...prev, [campo]: valor })),
   []);
 
-  const handleSubmit = useCallback((e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+
+    const ahora = new Date();
+    const hoy = ahora.toISOString().split("T")[0];
+    const horas = String(ahora.getHours()).padStart(2, "0");
+    const minutos = String(ahora.getMinutes()).padStart(2, "0");
+    const horaActual = `${horas}:${minutos}`;
+
+    if (formData.fecha < hoy) {
+      setErrorMsg("No podés programar un evento en una fecha pasada.");
+      return;
+    }
+    if (formData.fecha === hoy && formData.hora && formData.hora < horaActual) {
+      setErrorMsg("El horario seleccionado ya pasó para el día de hoy.");
+      return;
+    }
+
+    setErrorMsg("");
     onGuardar(formData);
-  }, [onGuardar, formData]);
+  };
 
   return (
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
-
-      <label htmlFor="titulo-evento">Título</label>
+      <label htmlFor="edit-titulo-evento">Título del Evento *</label>
       <div className="auth-input">
         <input
-          ref={primerCampoRef}
-          id="titulo-evento"
-          value={formData.titulo}
+          id="edit-titulo-evento"
+          value={formData.titulo || ""}
           onChange={(e) => setField("titulo", e.target.value)}
           required
         />
       </div>
 
-      <label htmlFor="fecha-evento">Fecha</label>
-      <div className="auth-input">
-        <DatePicker
-          customInput={<input id="fecha-evento" aria-label="Fecha del evento" />}
-          selected={formData.fecha ? new Date(formData.fecha + "T00:00:00") : null}
-          onChange={(date) => setField("fecha", date.toISOString().split("T")[0])}
-          dateFormat="dd/MM/yyyy"
-          placeholderText="Seleccione una fecha"
-          className="custom-datepicker"
-          popperPlacement="bottom-end"
-          showPopperArrow={false}
-          todayButton="Hoy"
-          minDate={new Date()}
-        />
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+        <div>
+          <label htmlFor="edit-fecha-evento">Fecha *</label>
+          <div className="auth-input">
+            <DatePicker
+              customInput={<input id="edit-fecha-evento" aria-label="Fecha del evento" />}
+              selected={formData.fecha ? new Date(formData.fecha + "T00:00:00") : null}
+              onChange={(date) => setField("fecha", date ? date.toISOString().split("T")[0] : "")}
+              dateFormat="dd/MM/yyyy"
+              placeholderText="dd/mm/aaaa"
+              minDate={new Date()}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="edit-hora-evento">Hora *</label>
+          <div className="auth-input">
+            <DatePicker
+              customInput={<input id="edit-hora-evento" aria-label="Hora del evento" />}
+              selected={formData.hora ? new Date(`2000-01-01T${formData.hora}`) : null}
+              onChange={(date) => setField("hora", date ? date.toTimeString().slice(0, 5) : "")}
+              showTimeSelect
+              showTimeSelectOnly
+              timeIntervals={15}
+              timeCaption="Hora"
+              dateFormat="HH:mm"
+            />
+          </div>
+        </div>
       </div>
 
-      <label htmlFor="hora-evento">Hora</label>
+      <label htmlFor="edit-lugar-evento">Ubicación escolar *</label>
       <div className="auth-input">
-        <DatePicker
-          customInput={<input id="hora-evento" aria-label="Hora del evento" />}
-          selected={formData.hora ? new Date(`2000-01-01T${formData.hora}`) : null}
-          onChange={(date) => setField("hora", date.toTimeString().slice(0, 5))}
-          showTimeSelect
-          showTimeSelectOnly
-          timeIntervals={15}
-          timeCaption="Hora"
-          dateFormat="HH:mm"
-          className="custom-datepicker"
-          popperPlacement="bottom-end"
-          showPopperArrow={false}
-        />
-      </div>
-
-      <label htmlFor="lugar-evento">Lugar</label>
-      <div className="auth-input">
-        <input
-          id="lugar-evento"
-          value={formData.lugar}
+        <select
+          id="edit-lugar-evento"
+          value={formData.lugar || ""}
           onChange={(e) => setField("lugar", e.target.value)}
           required
-        />
+        >
+          <option value="">Seleccioná una sala o espacio</option>
+          {ubicaciones.map((loc) => (
+            <option key={loc} value={loc}>
+              {loc}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <label htmlFor="participantes-evento">Participantes</label>
+      <label htmlFor="edit-participantes-evento">Límite de Participantes</label>
       <div className="auth-input">
         <input
-          id="participantes-evento"
+          id="edit-participantes-evento"
           type="number"
           min="1"
-          value={formData.participantes}
+          value={formData.participantes || ""}
           onChange={(e) => setField("participantes", e.target.value.replace(/\D/g, ""))}
+          placeholder="Ej: 25"
         />
       </div>
 
       <fieldset className="tipo-fieldset">
-        <legend>Tipo de evento</legend>
-        <div className="custom-select">
-          {TIPOS_EVENTO.map((tipo) => (
+        <legend>Tipo de Actividad</legend>
+        <div className="custom-select-wrap">
+          {tipos.map((tipo) => (
             <button
               key={tipo}
               type="button"
@@ -113,308 +145,381 @@ function FormularioEdicion({ evento, onGuardar, onEliminar, primerCampoRef }) {
         </div>
       </fieldset>
 
-      <div className="modal-actions">
-        <button className="auth-button" type="submit">
-          Guardar cambios
-        </button>
-
-        {!confirmarBorrado ? (
-          <button
-            className="delete-button"
-            type="button"
-            onClick={() => setConfirmarBorrado(true)}
-          >
-            Eliminar
-          </button>
-        ) : (
-          <button
-            className="delete-button"
-            type="button"
-            onClick={() => onEliminar(formData.id)}
-          >
-            Eliminar
-          </button>
-        )}
+      <label htmlFor="edit-descripcion-evento">Descripción detallada</label>
+      <div className="auth-input" style={{ padding: "0.5rem" }}>
+        <textarea
+          id="edit-descripcion-evento"
+          rows={3}
+          value={formData.descripcion || ""}
+          onChange={(e) => setField("descripcion", e.target.value)}
+          placeholder="Información sobre la actividad o taller..."
+          style={{ width: "100%", border: "none", outline: "none", resize: "vertical", fontFamily: "inherit" }}
+        />
       </div>
-        {confirmarBorrado && (
-          <div
-            className="modal-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-confirmar"
-            onClick={(e) => e.target === e.currentTarget && setConfirmarBorrado(false)}
-          >
-            <div className="modal-card" style={{ marginTop: "20vh" }}>
-              <div className="modal-header">
-                <h2 id="titulo-confirmar">Confirmar eliminación</h2>
-              </div>
-              <p>¿Eliminar este elemento? Esta acción no se puede deshacer.</p>
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  className="delete-button"
-                  onClick={() => onEliminar(formData.id)}
-                >
-                  Confirmar eliminación
-                </button>
-                <button
-                  type="button"
-                  className="modal-cancel-button"
-                  onClick={() => setConfirmarBorrado(false)}
-                >
-                  Cancelar
-                </button>
-              </div>
+
+      {errorMsg && (
+        <p className="auth-error" role="alert">
+          {errorMsg}
+        </p>
+      )}
+
+      <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "1rem" }}>
+        {!confirmarBorrado ? (
+          <>
+            <button
+              type="button"
+              style={{
+                background: "var(--color-danger-50)",
+                color: "var(--color-danger-600)",
+                border: "1px solid var(--color-danger-600)",
+                padding: "0.6rem 1rem",
+                borderRadius: "var(--radius-md)",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                marginRight: "auto"
+              }}
+              onClick={() => setConfirmarBorrado(true)}
+              aria-label="Eliminar este evento"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              <span>Eliminar</span>
+            </button>
+            <button
+              type="button"
+              className="reset-button"
+              onClick={onCancelar}
+              style={{ margin: 0 }}
+            >
+              Cancelar
+            </button>
+            <button className="auth-button" type="submit" style={{ marginTop: 0 }}>
+              Guardar cambios
+            </button>
+          </>
+        ) : (
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", width: "100%", justifyContent: "space-between" }}>
+            <span style={{ color: "var(--color-danger-600)", fontSize: "0.9rem", fontWeight: "600" }}>
+              ¿Confirmás eliminar este evento?
+            </span>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button
+                type="button"
+                className="reset-button"
+                onClick={() => setConfirmarBorrado(false)}
+                style={{ margin: 0 }}
+              >
+                No, cancelar
+              </button>
+              <button
+                type="button"
+                style={{
+                  background: "var(--color-danger-600)",
+                  color: "#fff",
+                  padding: "0.6rem 1rem",
+                  borderRadius: "var(--radius-md)",
+                  fontWeight: "700"
+                }}
+                onClick={() => onEliminar(formData.id)}
+              >
+                Sí, eliminar
+              </button>
             </div>
           </div>
         )}
+      </div>
     </form>
   );
 }
 
-function Activity() {
+function Activity({ usuario }) {
+  const { showToast } = useToast();
   const [eventos, setEventos] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
+  const [tipoSeleccionado, setTipoSeleccionado] = useState("Todos");
   const [paginaActual, setPaginaActual] = useState(1);
   const [eventoEditando, setEventoEditando] = useState(null);
-  const [anuncio, setAnuncio] = useState("");
 
-  const botonQueAbrioModal = useRef(null);
-  const primerCampoModal   = useRef(null);
-  const anuncioBusquedaRef = useRef(null);
+  const [ubicaciones, setUbicaciones] = useState([]);
+  const [tiposEvento, setTiposEvento] = useState(["Lectura", "Taller", "Evento"]);
 
-  const usuario = useMemo(
-    () => JSON.parse(localStorage.getItem("usuarioLogueado")),
-    []
-  );
+  const esBibliotecario = Boolean(usuario);
 
-  useEffect(() => { setEventos(obtenerEventos()); }, []);
+  const cargarDatos = useCallback(async () => {
+    setCargando(true);
+    try {
+      const [datos, locs, tps] = await Promise.all([
+        obtenerEventos(),
+        obtenerUbicaciones(),
+        obtenerTiposActividad(),
+      ]);
+      setEventos(datos);
+      setUbicaciones(locs);
+      setTiposEvento(tps);
+    } catch (err) {
+      console.error(err);
+      showToast("Error al cargar las actividades", "error");
+    } finally {
+      setCargando(false);
+    }
+  }, [showToast]);
 
   useEffect(() => {
-    if (!eventoEditando) {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-      return;
-    }
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = "hidden";
-    document.body.style.paddingRight = `${scrollbarWidth}px`;
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-    };
-  }, [eventoEditando]);
-
-  useEffect(() => {
-    if (eventoEditando && primerCampoModal.current) {
-      primerCampoModal.current.focus();
-    }
-  }, [eventoEditando]);
+    cargarDatos();
+  }, [cargarDatos]);
 
   const eventosFiltrados = useMemo(() => {
-    const query = busqueda.toLowerCase();
-    return eventos.filter(({ titulo, lugar, tipo }) =>
-      `${titulo} ${lugar} ${tipo}`.toLowerCase().includes(query)
-    );
-  }, [eventos, busqueda]);
+    const query = busqueda.toLowerCase().trim();
+    return eventos.filter(({ titulo, lugar, tipo, descripcion }) => {
+      const matchQuery =
+        !query ||
+        `${titulo} ${lugar} ${descripcion}`.toLowerCase().includes(query);
+      const matchTipo =
+        tipoSeleccionado === "Todos" || tipo === tipoSeleccionado;
+      return matchQuery && matchTipo;
+    });
+  }, [eventos, busqueda, tipoSeleccionado]);
 
-  useEffect(() => {
-    if (!anuncioBusquedaRef.current) return;
-    anuncioBusquedaRef.current.textContent =
-      eventosFiltrados.length === 0 && busqueda.trim()
-        ? `No se encontraron eventos para "${busqueda}".`
-        : "";
-  }, [eventosFiltrados, busqueda]);
-
-  const totalPaginas = Math.ceil(eventosFiltrados.length / EVENTOS_POR_PAGINA);
+  const totalPaginas = Math.ceil(eventosFiltrados.length / EVENTOS_POR_PAGINA) || 1;
 
   const eventosPaginados = useMemo(() => {
     const ultimo = paginaActual * EVENTOS_POR_PAGINA;
     return eventosFiltrados.slice(ultimo - EVENTOS_POR_PAGINA, ultimo);
   }, [eventosFiltrados, paginaActual]);
 
-  const handleBusqueda = (e) => {
-    setBusqueda(e.target.value);
-    setPaginaActual(1);
+  const handleGuardarEvento = async (formData) => {
+    try {
+      const actualizados = await actualizarEvento(formData);
+      setEventos(actualizados);
+      setEventoEditando(null);
+      showToast("¡Actividad actualizada con éxito!", "success");
+    } catch (e) {
+      console.error(e);
+      showToast("Error al actualizar la actividad", "error");
+    }
   };
 
-  const abrirModalEdicion = useCallback((evento, boton) => {
-    if (!usuario) return;
-    botonQueAbrioModal.current = boton;
-    setEventoEditando(evento);
-  }, [usuario]);
-
-  const cerrarModal = useCallback(() => {
-    setEventoEditando(null);
-    setTimeout(() => botonQueAbrioModal.current?.focus(), 0);
-  }, []);
-
-  const handleGuardar = useCallback((formData) => {
-    setEventos(actualizarEvento(formData));
-    setAnuncio("Evento guardado correctamente.");
-    cerrarModal();
-  }, [cerrarModal]);
-
-  const handleEliminar = useCallback((id) => {
-    setEventos(eliminarEvento(id));
-    setAnuncio("Evento eliminado.");
-    cerrarModal();
-  }, [cerrarModal]);
-
-  const handleModalKeyDown = (e) => {
-    if (e.key === "Escape") { cerrarModal(); return; }
-    if (e.key !== "Tab") return;
-
-    const focusables = e.currentTarget.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const primero = focusables[0];
-    const ultimo  = focusables[focusables.length - 1];
-
-    if (e.shiftKey) {
-      if (document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
-    } else {
-      if (document.activeElement === ultimo)  { e.preventDefault(); primero.focus(); }
+  const handleEliminarEvento = async (id) => {
+    try {
+      const actualizados = await eliminarEvento(id);
+      setEventos(actualizados);
+      setEventoEditando(null);
+      showToast("Actividad eliminada", "info");
+    } catch (e) {
+      console.error(e);
+      showToast("Error al eliminar la actividad", "error");
     }
   };
 
   return (
-    <div className="activity-page">
-      <h1 className="sr-only">Actividades y Eventos – Biblioteca Escolar</h1>
-
-      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {anuncio}
-      </p>
-
-      <section className="activity-card" aria-labelledby="titulo-actividades">
-        <div className="activity-header">
-          <h2 id="titulo-actividades" className="section-title">
-            <CalendarDays className="section-icon" aria-hidden="true" />
-            Actividades y Eventos
+    <div className="activities-page">
+      <div className="section-header-row">
+        <div className="section-title-wrap">
+          <h2>
+            <CalendarDays className="stat-icon-amber" style={{ width: "32px", height: "32px", borderRadius: "8px", padding: "4px" }} aria-hidden="true" />
+            Agenda y Actividades Escolares
           </h2>
-          {usuario && (
-            <Link to="/create-event" className="add-activity-button">
-              Agregar Evento
-            </Link>
-          )}
+          <p>Descubrí los talleres de narración, clubes de lectura y actividades programadas en la Escuela Anexa.</p>
         </div>
 
-        <label htmlFor="buscador-eventos" className="search-box">
-          <Search className="search-icon" aria-hidden="true" />
-          <span className="sr-only">Buscar evento</span>
-          <input
-            id="buscador-eventos"
-            type="search"
-            placeholder="Buscar por título, lugar o tipo..."
-            value={busqueda}
-            onChange={handleBusqueda}
-          />
-        </label>
-        <p
-          ref={anuncioBusquedaRef}
-          className="catalog-empty"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
+        {esBibliotecario && (
+          <Link to="/create-event" className="btn-hero-primary" style={{ background: "var(--color-primary-600)", color: "#fff" }}>
+            <Plus size={18} aria-hidden="true" />
+            <span>Crear Actividad</span>
+          </Link>
+        )}
+      </div>
+
+      {/* Buscador */}
+      <div className="catalog-search-bar">
+        <Search size={20} color="var(--color-text-light)" aria-hidden="true" />
+        <input
+          type="search"
+          placeholder="Buscar por nombre de actividad, aula o descripción..."
+          value={busqueda}
+          onChange={(e) => {
+            setBusqueda(e.target.value);
+            setPaginaActual(1);
+          }}
+          aria-label="Buscar actividades"
         />
-
-        {eventosPaginados.length > 0 && (
-          <ul className="activity-grid" role="list" aria-label="Lista de eventos">
-            {eventosPaginados.map((evento) => (
-              <li key={evento.id ?? evento.titulo}>
-                <article
-                  className={`event-card ${usuario ? "editable-card" : ""}`}
-                  aria-label={
-                    usuario
-                      ? `Editar evento: ${evento.titulo}, ${evento.tipo}, ${formatearFecha(evento.fecha)}, ${evento.hora} horas, lugar: ${evento.lugar}, ${evento.participantes} participantes`
-                      : `${evento.titulo}, ${evento.tipo}, ${formatearFecha(evento.fecha)}, ${evento.hora} horas, lugar: ${evento.lugar}, ${evento.participantes} participantes`
-                  }
-                  onClick={(e) => abrirModalEdicion(evento, e.currentTarget)}
-                  role="article"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (!usuario) return;
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      abrirModalEdicion(evento, e.currentTarget);
-                    }
-                  }}
-                >
-                  <div className="event-header">
-                    <p className="event-title" aria-hidden="true">{evento.titulo}</p>
-                    <span
-                      className={`event-tag tag-${evento.tipo.toLowerCase()}`}
-                      aria-hidden="true"
-                    >
-                      {evento.tipo}
-                    </span>
-                  </div>
-                  <p aria-hidden="true"><CalendarDays className="event-icon" aria-hidden="true" />{formatearFecha(evento.fecha)}</p>
-                  <p aria-hidden="true"><Clock         className="event-icon" aria-hidden="true" />{evento.hora} hrs</p>
-                  <p aria-hidden="true"><MapPin        className="event-icon" aria-hidden="true" />{evento.lugar}</p>
-                  <p aria-hidden="true"><Users         className="event-icon" aria-hidden="true" />{evento.participantes} participantes</p>
-                </article>
-              </li>
-            ))}
-          </ul>
+        {busqueda && (
+          <button
+            type="button"
+            className="search-action-btn"
+            onClick={() => setBusqueda("")}
+            aria-label="Limpiar texto de búsqueda"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         )}
+      </div>
 
-        {totalPaginas > 1 && (
-          <nav className="pagination" aria-label="Paginación de eventos">
-            <button
-              type="button"
-              onClick={() => setPaginaActual((p) => Math.max(p - 1, 1))}
-              disabled={paginaActual === 1}
-              aria-label="Página anterior"
-            >
-              Anterior
-            </button>
-            <span aria-live="polite" aria-atomic="true">
-              Página {paginaActual} de {totalPaginas}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPaginaActual((p) => Math.min(p + 1, totalPaginas))}
-              disabled={paginaActual === totalPaginas}
-              aria-label="Página siguiente"
-            >
-              Siguiente
-            </button>
-          </nav>
-        )}
-      </section>
+      {/* Filtro por tipo de actividad */}
+      <div className="filter-pills-row" role="group" aria-label="Filtrar por tipo de actividad">
+        {["Todos", ...tiposEvento].map((tipo) => (
+          <button
+            key={tipo}
+            type="button"
+            className={`filter-pill ${tipoSeleccionado === tipo ? "active" : ""}`}
+            onClick={() => {
+              setTipoSeleccionado(tipo);
+              setPaginaActual(1);
+            }}
+            aria-pressed={tipoSeleccionado === tipo}
+          >
+            {tipo}
+          </button>
+        ))}
+      </div>
 
-      {eventoEditando && (
-        <div
-          className="modal-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-modal-evento"
-          onKeyDown={handleModalKeyDown}
-          onClick={(e) => e.target === e.currentTarget && cerrarModal()}
-        >
-          <div className="modal-card">
-            <div className="modal-header">
-              <h2 id="titulo-modal-evento">Editar evento</h2>
-              <button
-                className="modal-close-button"
-                type="button"
-                onClick={cerrarModal}
-                aria-label="Cerrar modal de edición"
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
-            </div>
-
-            <FormularioEdicion
-              evento={eventoEditando}
-              onGuardar={handleGuardar}
-              onEliminar={handleEliminar}
-              primerCampoRef={primerCampoModal}
-            />
-          </div>
+      {/* Grid de Actividades o Skeletons */}
+      {cargando ? (
+        <div className="activities-grid">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <EventSkeleton key={i} />
+          ))}
         </div>
+      ) : eventosFiltrados.length === 0 ? (
+        <EmptyState
+          title="No encontramos actividades programadas"
+          description="Probá buscando con otras palabras clave o cambiando el tipo de actividad seleccionado."
+          actionText="Ver todas las actividades"
+          onAction={() => {
+            setBusqueda("");
+            setTipoSeleccionado("Todos");
+            setPaginaActual(1);
+          }}
+        />
+      ) : (
+        <>
+          <div className="activities-grid">
+            {eventosPaginados.map((evento) => (
+              <article key={evento.id} className="event-card">
+                <div className="event-header-row">
+                  <h3 className="event-title">{evento.titulo}</h3>
+                  <span
+                    className="event-type-badge"
+                    aria-label={`Tipo de actividad: ${evento.tipo || "Actividad"}`}
+                  >
+                    <span aria-hidden="true">{evento.tipo || "Actividad"}</span>
+                  </span>
+                </div>
+
+                <div className="event-meta">
+                  <div
+                    className="event-meta-item"
+                    aria-label={`Fecha: ${formatearFechaAccesible(evento.fecha)}`}
+                  >
+                    <CalendarDays className="event-meta-icon" aria-hidden="true" />
+                    <span aria-hidden="true">{formatearFechaVisual(evento.fecha)}</span>
+                  </div>
+                  {evento.hora && (
+                    <div
+                      className="event-meta-item"
+                      aria-label={`Horario: ${formatearHoraAccesible(evento.hora)}`}
+                    >
+                      <Clock className="event-meta-icon" aria-hidden="true" />
+                      <span aria-hidden="true">{evento.hora} hs</span>
+                    </div>
+                  )}
+                  <div
+                    className="event-meta-item"
+                    aria-label={`Ubicación escolar: ${evento.lugar}`}
+                  >
+                    <MapPin className="event-meta-icon" aria-hidden="true" />
+                    <span aria-hidden="true">{evento.lugar}</span>
+                  </div>
+                  {evento.participantes && (
+                    <div
+                      className="event-meta-item"
+                      aria-label={`Capacidad: ${evento.participantes} participantes`}
+                    >
+                      <Users className="event-meta-icon" aria-hidden="true" />
+                      <span aria-hidden="true">Cupo: {evento.participantes} participantes</span>
+                    </div>
+                  )}
+                </div>
+
+                {evento.descripcion && (
+                  <p className="event-description">{evento.descripcion}</p>
+                )}
+
+                {esBibliotecario && (
+                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "auto", paddingTop: "0.75rem", borderTop: "1px solid var(--color-border)" }}>
+                    <button
+                      type="button"
+                      className="btn-edit-book"
+                      onClick={() => setEventoEditando(evento)}
+                      aria-label={`Editar evento ${evento.titulo}`}
+                      title="Editar evento"
+                    >
+                      <Edit3 size={18} aria-hidden="true" />
+                      <span style={{ fontSize: "0.85rem", fontWeight: "600", marginLeft: "0.4rem" }}>Editar</span>
+                    </button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+
+          {/* Paginación */}
+          {totalPaginas > 1 && (
+            <nav className="pagination" aria-label="Páginas de actividades">
+              <button
+                type="button"
+                className="page-btn"
+                onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+                disabled={paginaActual === 1}
+                aria-label="Página anterior"
+              >
+                <span aria-hidden="true">←</span>
+              </button>
+              {Array.from({ length: totalPaginas }).map((_, i) => (
+                <button
+                  key={i + 1}
+                  type="button"
+                  className={`page-btn ${paginaActual === i + 1 ? "active" : ""}`}
+                  onClick={() => setPaginaActual(i + 1)}
+                  aria-label={`Página ${i + 1}`}
+                  aria-current={paginaActual === i + 1 ? "page" : undefined}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="page-btn"
+                onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
+                disabled={paginaActual === totalPaginas}
+                aria-label="Página siguiente"
+              >
+                <span aria-hidden="true">→</span>
+              </button>
+            </nav>
+          )}
+        </>
       )}
+
+      {/* Modal Accesible de Edición */}
+      <Modal
+        isOpen={Boolean(eventoEditando)}
+        onClose={() => setEventoEditando(null)}
+        title={eventoEditando ? `Editar: ${eventoEditando.titulo}` : "Editar Evento"}
+      >
+        {eventoEditando && (
+          <FormularioEdicionEvento
+            evento={eventoEditando}
+            onGuardar={handleGuardarEvento}
+            onEliminar={handleEliminarEvento}
+            onCancelar={() => setEventoEditando(null)}
+            ubicaciones={ubicaciones}
+            tipos={tiposEvento}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

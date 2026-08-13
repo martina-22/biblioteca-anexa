@@ -1,27 +1,32 @@
 import { useState, useCallback } from "react";
-import { BookPlus, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { BookPlus, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { crearLibro } from "../services/bookService";
+import { useToast } from "../components/Toast";
 
 const CATEGORIAS = [
   "Ficción", "Aventura", "Fantasía", "Infantil",
   "Educativo", "Ciencia", "Historia",
 ];
 
-const capitalizar = (texto) =>
-  texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+const CICLOS = ["Primer Ciclo", "Segundo Ciclo", "Docentes"];
 
 const FORM_INICIAL = {
   titulo: "",
   autor: "",
   categoria: "",
+  ciclo: "Primer Ciclo",
   disponible: true,
+  esDigital: false,
+  contenidoDigital: "",
   imagen: "",
 };
 
-function CrearLibro() {
+function CrearLibro({ usuario }) {
+  const navigate = useNavigate();
+  const { showToast } = useToast();
   const [form, setForm] = useState(FORM_INICIAL);
-  const [mensaje, setMensaje] = useState({ texto: "", error: false });
+  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   const setField = useCallback((campo, valor) =>
@@ -44,45 +49,92 @@ function CrearLibro() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!form.titulo.trim() || !form.autor.trim()) {
+      setErrorMsg("El título y el autor son obligatorios.");
+      showToast("Por favor completá los campos requeridos.", "warning");
+      return;
+    }
+
     if (!form.categoria) {
-      setMensaje({ texto: "Seleccioná una categoría.", error: true });
+      setErrorMsg("Por favor seleccioná una categoría.");
+      showToast("Seleccioná una categoría para el libro.", "warning");
       return;
     }
 
     setLoading(true);
-    setMensaje({ texto: "", error: false });
+    setErrorMsg("");
 
-    const resultado = await crearLibro({
-      titulo: capitalizar(form.titulo),
-      autor: capitalizar(form.autor),
-      categoria: form.categoria,
-      disponible: form.disponible,
-      imagen: form.imagen,
-    });
+    try {
+      const resultado = await crearLibro({
+        titulo: form.titulo.trim(),
+        autor: form.autor.trim(),
+        categoria: form.categoria,
+        ciclo: form.ciclo,
+        disponible: form.disponible,
+        esDigital: form.esDigital,
+        contenidoDigital: form.contenidoDigital,
+        imagen: form.imagen || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80",
+      });
 
-    setMensaje({ texto: resultado.mensaje, error: !resultado.ok });
-    setLoading(false);
+      setLoading(false);
 
-    if (resultado.ok) setForm(FORM_INICIAL);
+      if (resultado.ok) {
+        showToast("¡Libro agregado al catálogo con éxito!", "success");
+        navigate("/catalog");
+      } else {
+        setErrorMsg(resultado.mensaje || "Error al crear el libro.");
+        showToast("Error al registrar el libro", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      setLoading(false);
+      setErrorMsg("Ocurrió un error inesperado.");
+      showToast("Error de conexión al guardar", "error");
+    }
   };
+
+  if (!usuario) {
+    return (
+      <div className="auth-page">
+        <section className="auth-card" style={{ maxWidth: "520px", textAlign: "center" }}>
+          <BookPlus className="auth-icon" style={{ margin: "0 auto 1rem" }} />
+          <h2 style={{ fontSize: "1.4rem", margin: "0 0 0.5rem" }}>Acceso Restringido</h2>
+          <p style={{ color: "var(--color-text-muted)", marginBottom: "1.5rem" }}>
+            Debés iniciar sesión con tu cuenta para poder agregar nuevos libros a la colección escolar.
+          </p>
+          <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center" }}>
+            <Link to="/login" className="btn-hero-primary" style={{ padding: "0.6rem 1.2rem" }}>
+              Iniciar Sesión
+            </Link>
+            <Link to="/catalog" className="back-link-btn">
+              Volver al Catálogo
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">
-      <section className="auth-card" aria-labelledby="titulo-crear-libro">
-        <div className="back-button-container">
-          <Link to="/catalog" className="back-icon-button" aria-label="Volver al catálogo">
-            <ArrowLeft size={22} aria-hidden="true" />
+      <section className="auth-card" style={{ maxWidth: "560px" }} aria-labelledby="titulo-crear-libro">
+        <div style={{ marginBottom: "1rem" }}>
+          <Link to="/catalog" className="back-link-btn" aria-label="Volver al catálogo">
+            <ArrowLeft size={18} aria-hidden="true" />
+            <span>Volver</span>
           </Link>
         </div>
 
         <div className="auth-header">
           <BookPlus className="auth-icon" aria-hidden="true" />
-          <h2 id="titulo-crear-libro">Crear Libro</h2>
-          <p>Cargá un libro para mostrarlo luego en la aplicación.</p>
+          <h2 id="titulo-crear-libro" style={{ fontSize: "1.5rem", margin: "0 0 0.4rem" }}>Nuevo Libro</h2>
+          <p style={{ color: "var(--color-text-muted)", margin: 0, fontSize: "0.9rem" }}>
+            Agregá un libro físico o cuento digital a la colección escolar.
+          </p>
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <label htmlFor="imagen-libro">Foto del libro</label>
+          <label htmlFor="imagen-libro">Foto / Portada del Libro</label>
           <div className="auth-input">
             <input
               id="imagen-libro"
@@ -93,14 +145,16 @@ function CrearLibro() {
           </div>
 
           {form.imagen && (
-            <img
-              className="book-preview"
-              src={form.imagen}
-              alt="Vista previa de la portada del libro"
-            />
+            <div style={{ textAlign: "center", margin: "0.5rem 0" }}>
+              <img
+                src={form.imagen}
+                alt="Vista previa de portada"
+                style={{ maxHeight: "150px", borderRadius: "8px", margin: "0 auto" }}
+              />
+            </div>
           )}
 
-          <label htmlFor="titulo">Título</label>
+          <label htmlFor="titulo">Título de la obra *</label>
           <div className="auth-input">
             <input
               id="titulo"
@@ -108,12 +162,12 @@ function CrearLibro() {
               type="text"
               value={form.titulo}
               onChange={handleChange}
-              placeholder="Ej: El Principito"
+              placeholder="Ej: Cuentos de la Selva"
               required
             />
           </div>
 
-          <label htmlFor="autor">Autor</label>
+          <label htmlFor="autor">Autor / Ilustrador *</label>
           <div className="auth-input">
             <input
               id="autor"
@@ -121,14 +175,14 @@ function CrearLibro() {
               type="text"
               value={form.autor}
               onChange={handleChange}
-              placeholder="Ej: Antoine de Saint-Exupéry"
+              placeholder="Ej: Horacio Quiroga"
               required
             />
           </div>
 
           <fieldset className="tipo-fieldset">
             <legend>Categoría</legend>
-            <div className="custom-select custom-select-wrap">
+            <div className="custom-select-wrap">
               {CATEGORIAS.map((cat) => (
                 <button
                   key={cat}
@@ -143,24 +197,67 @@ function CrearLibro() {
             </div>
           </fieldset>
 
-          <label className="checkbox-row" htmlFor="disponible">
-            <input
-              id="disponible"
-              name="disponible"
-              type="checkbox"
-              checked={form.disponible}
-              onChange={handleChange}
-            />
-            Disponible
-          </label>
+          <fieldset className="tipo-fieldset">
+            <legend>Ciclo Escolar Sugerido</legend>
+            <div className="custom-select-wrap">
+              {CICLOS.map((ciclo) => (
+                <button
+                  key={ciclo}
+                  type="button"
+                  className={`custom-select-option ${form.ciclo === ciclo ? "selected" : ""}`}
+                  onClick={() => setField("ciclo", ciclo)}
+                  aria-pressed={form.ciclo === ciclo}
+                >
+                  {ciclo}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
-          {mensaje.texto && (
-            <p
-              className={mensaje.error ? "auth-error" : "auth-success"}
-              role="alert"
-              aria-live="assertive"
-            >
-              {mensaje.texto}
+          <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", margin: "0.5rem 0" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+              <input
+                id="esDigital"
+                name="esDigital"
+                type="checkbox"
+                checked={form.esDigital}
+                onChange={handleChange}
+              />
+              Material Digital (E-book / Audiolibro)
+            </label>
+
+            <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+              <input
+                id="disponible"
+                name="disponible"
+                type="checkbox"
+                checked={form.disponible}
+                onChange={handleChange}
+              />
+              Disponible en Estantería
+            </label>
+          </div>
+
+          {form.esDigital && (
+            <>
+              <label htmlFor="contenidoDigital">Texto del Cuento Digital</label>
+              <div className="auth-input" style={{ padding: "0.5rem" }}>
+                <textarea
+                  id="contenidoDigital"
+                  name="contenidoDigital"
+                  rows={4}
+                  value={form.contenidoDigital}
+                  onChange={handleChange}
+                  placeholder="Escribí aquí el cuento corto que será leído por el sintetizador de voz..."
+                  style={{ width: "100%", border: "none", outline: "none", resize: "vertical", fontFamily: "inherit" }}
+                />
+              </div>
+            </>
+          )}
+
+          {errorMsg && (
+            <p className="auth-error" role="alert" style={{ margin: 0, padding: "0.6rem", borderRadius: "8px", background: "var(--color-danger-50)", color: "var(--color-danger-600)" }}>
+              {errorMsg}
             </p>
           )}
 
@@ -169,9 +266,8 @@ function CrearLibro() {
             type="submit"
             disabled={loading}
             aria-busy={loading}
-            aria-label={loading ? "Creando libro, por favor espere" : undefined}
           >
-            {loading ? "Creando..." : "Crear libro"}
+            {loading ? "Registrando obra..." : "Guardar en el Catálogo"}
           </button>
         </form>
       </section>

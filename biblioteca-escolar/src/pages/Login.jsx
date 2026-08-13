@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { BookOpen, Mail, Lock, LogIn, Eye, EyeOff } from "lucide-react";
-import usuarios from "../data/usuarios.json";
+import { loginUsuario } from "../services/authService";
+import { useToast } from "../components/Toast";
 
-function Login({ setUsuario, setMensajeSesion }) {
+function Login({ setUsuario }) {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,22 +22,20 @@ function Login({ setUsuario, setMensajeSesion }) {
     setLoading(true);
     setError("");
 
-    const usuario = usuarios.find(
-      (u) =>
-        u.email === form.email &&
-        u.password === form.password
-    );
+    setTimeout(() => {
+      const usuario = loginUsuario(form.email, form.password);
 
-    if (usuario) {
-      localStorage.setItem("usuarioLogueado", JSON.stringify(usuario));
-      setUsuario(usuario);
-      setMensajeSesion("Sesión iniciada correctamente");
-      setTimeout(() => setMensajeSesion(""), 3000);
-      navigate("/");
-    } else {
-      setError("Email o contraseña incorrectos.");
-      setLoading(false);
-    }
+      if (usuario) {
+        localStorage.setItem("usuarioLogueado", JSON.stringify(usuario));
+        setUsuario(usuario);
+        showToast(`¡Bienvenido/a, ${usuario.nombre || usuario.email}!`, "success");
+        navigate("/catalog");
+      } else {
+        setError("Email o contraseña incorrectos. Verificá tus datos.");
+        showToast("Credenciales incorrectas", "error");
+        setLoading(false);
+      }
+    }, 200);
   };
 
   return (
@@ -43,8 +43,10 @@ function Login({ setUsuario, setMensajeSesion }) {
       <section className="auth-card" aria-labelledby="titulo-login">
         <div className="auth-header">
           <BookOpen className="auth-icon" aria-hidden="true" />
-          <h1 id="titulo-login">Iniciar sesión</h1>
-          <p id="desc-login">Ingresá para acceder a tu cuenta de la biblioteca.</p>
+          <h1 id="titulo-login" style={{ fontSize: "1.6rem", margin: "0 0 0.5rem" }}>Iniciar Sesión</h1>
+          <p id="desc-login" style={{ color: "var(--color-text-muted)", margin: 0, fontSize: "0.95rem" }}>
+            Ingresá a tu cuenta de la Biblioteca Escuela Anexa.
+          </p>
         </div>
 
         <form
@@ -54,16 +56,15 @@ function Login({ setUsuario, setMensajeSesion }) {
           aria-describedby="desc-login"
         >
           <label htmlFor="email">
-            Email *
-            <span className="sr-only">(requerido)</span>
+            Correo Electrónico *
           </label>
           <div className="auth-input">
-            <Mail aria-hidden="true" />
+            <Mail size={18} color="var(--color-text-light)" aria-hidden="true" />
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="tuemail@correo.com"
+              placeholder="tuemail@escuela.edu.ar"
               value={form.email}
               onChange={handleChange}
               autoComplete="email"
@@ -74,10 +75,9 @@ function Login({ setUsuario, setMensajeSesion }) {
 
           <label htmlFor="password">
             Contraseña *
-            <span className="sr-only">(requerido)</span>
           </label>
           <div className="auth-input">
-            <Lock aria-hidden="true" />
+            <Lock size={18} color="var(--color-text-light)" aria-hidden="true" />
             <input
               id="password"
               name="password"
@@ -92,24 +92,19 @@ function Login({ setUsuario, setMensajeSesion }) {
             <button
               type="button"
               onClick={() => setVerPassword((v) => !v)}
-              aria-label={verPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              aria-label={verPassword ? "Ocultar contraseña" : "Ver contraseña"}
               aria-pressed={verPassword}
               className="auth-toggle-password"
             >
-              {verPassword
-                ? <EyeOff size={16} aria-hidden="true" />
-                : <Eye size={16} aria-hidden="true" />
-              }
+              {verPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
             </button>
           </div>
 
-          <div aria-live="assertive" aria-atomic="true">
-            {error && (
-              <p className="auth-error" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
+          {error && (
+            <p className="auth-error" role="alert" style={{ margin: 0, padding: "0.6rem 0.9rem", background: "var(--color-danger-50)", border: "1px solid var(--color-danger-600)", borderRadius: "var(--radius-md)", color: "var(--color-danger-600)", fontSize: "0.88rem", fontWeight: "600" }}>
+              {error}
+            </p>
+          )}
 
           <button
             className="auth-button"
@@ -118,8 +113,8 @@ function Login({ setUsuario, setMensajeSesion }) {
             aria-disabled={loading}
             aria-busy={loading}
           >
-            <LogIn aria-hidden="true" />
-            {loading ? "Ingresando..." : "Ingresar"}
+            <LogIn size={18} aria-hidden="true" />
+            <span>{loading ? "Iniciando sesión..." : "Ingresar"}</span>
           </button>
         </form>
       </section>

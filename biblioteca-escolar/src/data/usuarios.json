@@ -1,8 +1,9 @@
 [
   {
-  "id": 1,
-  "nombre": "Administrador",
-  "email": "admin@gmail.com",
-  "password": "12345678"
-}
+    "id": 1,
+    "nombre": "Administrador",
+    "email": "admin@gmail.com",
+    "password": "12345678",
+    "rol": "bibliotecario"
+  }
 ]

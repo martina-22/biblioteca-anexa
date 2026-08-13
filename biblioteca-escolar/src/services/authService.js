@@ -1,39 +1,53 @@
-export const registrarUsuario = (usuario) => {
-  const usuarios =
-    JSON.parse(localStorage.getItem("usuarios")) || [];
+import usuariosDefault from "../data/usuarios.json";
 
-  const existeUsuario = usuarios.find(
-    (u) =>
-      u.email.toLowerCase() === usuario.email.toLowerCase()
+export const registrarUsuario = (usuario) => {
+  const usuariosLocales = JSON.parse(localStorage.getItem("usuarios")) || [];
+  const todosUsuarios = [...usuariosDefault, ...usuariosLocales];
+
+  const existeUsuario = todosUsuarios.find(
+    (u) => u.email.toLowerCase().trim() === usuario.email.toLowerCase().trim()
   );
 
   if (existeUsuario) {
     return {
       ok: false,
-      mensaje: "Ya existe una cuenta con ese email"
+      mensaje: "Ya existe una cuenta registrada con ese correo electrónico"
     };
   }
 
-  usuarios.push(usuario);
+  const nuevoUsuario = {
+    id: Date.now(),
+    nombre: usuario.nombre.trim(),
+    email: usuario.email.trim().toLowerCase(),
+    password: usuario.password,
+    rol: usuario.rol || "bibliotecario"
+  };
 
-  localStorage.setItem(
-    "usuarios",
-    JSON.stringify(usuarios)
-  );
+  usuariosLocales.push(nuevoUsuario);
+  localStorage.setItem("usuarios", JSON.stringify(usuariosLocales));
 
   return {
     ok: true,
-    mensaje: "Usuario registrado correctamente"
+    mensaje: "Usuario registrado correctamente",
+    usuario: nuevoUsuario
   };
 };
 
 export const loginUsuario = (email, password) => {
-  const usuarios =
-    JSON.parse(localStorage.getItem("usuarios")) || [];
+  const usuariosLocales = JSON.parse(localStorage.getItem("usuarios")) || [];
+  const todosUsuarios = [...usuariosDefault, ...usuariosLocales];
 
-  return usuarios.find(
-    (u) =>
-      u.email === email &&
-      u.password === password
+  const emailNorm = (email || "").toLowerCase().trim();
+  const encontrado = todosUsuarios.find(
+    (u) => u.email.toLowerCase().trim() === emailNorm && u.password === password
   );
+
+  if (encontrado) {
+    return {
+      ...encontrado,
+      rol: encontrado.rol || (encontrado.email === "admin@gmail.com" ? "bibliotecario" : "bibliotecario")
+    };
+  }
+
+  return null;
 };

@@ -1,16 +1,23 @@
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
-import { BookOpen, Search, X } from "lucide-react";
+import { BookOpen, Search, X, Mic, MicOff, BookMarked, Sparkles, Plus, Edit3, Trash2, CheckCircle2 } from "lucide-react";
 import { obtenerLibros, actualizarLibro, eliminarLibro } from "../services/bookService";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { obtenerReconocedorVoz } from "../services/accessibilityService";
+import { BookSkeleton } from "../components/Skeleton";
+import EmptyState from "../components/EmptyState";
+import Modal from "../components/Modal";
+import { useToast } from "../components/Toast";
 
-const LIBROS_POR_PAGINA = 10;
+const LIBROS_POR_PAGINA = 8;
 
 const CATEGORIAS = [
-  "Ficción", "Aventura", "Fantasía", "Infantil",
+  "Todos", "Ficción", "Aventura", "Fantasía", "Infantil",
   "Educativo", "Ciencia", "Historia",
 ];
 
-function FormularioEdicion({ libro, onGuardar, onEliminar, primerCampoRef }) {
+const CICLOS = ["Todos", "Primer Ciclo", "Segundo Ciclo", "Docentes"];
+
+function FormularioEdicion({ libro, onGuardar, onEliminar, onCancelar }) {
   const [formData, setFormData] = useState({ ...libro });
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
 
@@ -26,19 +33,17 @@ function FormularioEdicion({ libro, onGuardar, onEliminar, primerCampoRef }) {
     lector.readAsDataURL(archivo);
   }, [setField]);
 
-  const handleSubmit = useCallback((e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     onGuardar(formData);
-  }, [onGuardar, formData]);
+  };
 
   return (
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
-
-      <label htmlFor="imagen-libro">Imagen</label>
+      <label htmlFor="edit-imagen-libro">Foto / Portada</label>
       <div className="auth-input">
         <input
-          ref={primerCampoRef}
-          id="imagen-libro"
+          id="edit-imagen-libro"
           type="file"
           accept="image/*"
           onChange={cambiarImagen}
@@ -46,28 +51,30 @@ function FormularioEdicion({ libro, onGuardar, onEliminar, primerCampoRef }) {
       </div>
 
       {formData.imagen && (
-        <img
-          className="book-preview"
-          src={formData.imagen}
-          alt={`Vista previa de ${formData.titulo}`}
-        />
+        <div style={{ textAlign: "center", margin: "0.5rem 0" }}>
+          <img
+            src={formData.imagen}
+            alt={`Vista previa de ${formData.titulo}`}
+            style={{ maxHeight: "140px", borderRadius: "8px", margin: "0 auto" }}
+          />
+        </div>
       )}
 
-      <label htmlFor="titulo-libro">Título</label>
+      <label htmlFor="edit-titulo-libro">Título *</label>
       <div className="auth-input">
         <input
-          id="titulo-libro"
-          value={formData.titulo}
+          id="edit-titulo-libro"
+          value={formData.titulo || ""}
           onChange={(e) => setField("titulo", e.target.value)}
           required
         />
       </div>
 
-      <label htmlFor="autor-libro">Autor</label>
+      <label htmlFor="edit-autor-libro">Autor *</label>
       <div className="auth-input">
         <input
-          id="autor-libro"
-          value={formData.autor}
+          id="edit-autor-libro"
+          value={formData.autor || ""}
           onChange={(e) => setField("autor", e.target.value)}
           required
         />
@@ -75,8 +82,8 @@ function FormularioEdicion({ libro, onGuardar, onEliminar, primerCampoRef }) {
 
       <fieldset className="tipo-fieldset">
         <legend>Categoría</legend>
-        <div className="custom-select custom-select-wrap">
-          {CATEGORIAS.map((categoria) => (
+        <div className="custom-select-wrap">
+          {CATEGORIAS.filter((c) => c !== "Todos").map((categoria) => (
             <button
               key={categoria}
               type="button"
@@ -90,330 +97,515 @@ function FormularioEdicion({ libro, onGuardar, onEliminar, primerCampoRef }) {
         </div>
       </fieldset>
 
-      <label className="checkbox-row" htmlFor="disponible">
-        <input
-          id="disponible"
-          className="available-checkbox"
-          type="checkbox"
-          checked={formData.disponible}
-          onChange={(e) => setField("disponible", e.target.checked)}
-        />
-        Disponible
-      </label>
+      <fieldset className="tipo-fieldset">
+        <legend>Ciclo Escolar</legend>
+        <div className="custom-select-wrap">
+          {CICLOS.filter((c) => c !== "Todos").map((ciclo) => (
+            <button
+              key={ciclo}
+              type="button"
+              className={`custom-select-option ${formData.ciclo === ciclo ? "selected" : ""}`}
+              onClick={() => setField("ciclo", ciclo)}
+              aria-pressed={formData.ciclo === ciclo}
+            >
+              {ciclo}
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
-      <div className="modal-actions">
-        <button className="auth-button" type="submit">
-          Guardar cambios
-        </button>
+      <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", margin: "0.5rem 0" }}>
+        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={formData.esDigital || false}
+            onChange={(e) => setField("esDigital", e.target.checked)}
+          />
+          Material Digital (E-book / Audio)
+        </label>
 
-        {!confirmarBorrado ? (
-          <button
-            className="delete-button"
-            type="button"
-            onClick={() => setConfirmarBorrado(true)}
-          >
-            Eliminar
-          </button>
-        ) : (
-          <button
-            className="delete-button"
-            type="button"
-            onClick={() => onEliminar(formData.id)}
-          >
-            Eliminar
-          </button>
-        )}
+        <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={formData.disponible !== false}
+            onChange={(e) => setField("disponible", e.target.checked)}
+          />
+          Disponible en Estantería
+        </label>
       </div>
-        {confirmarBorrado && (
-          <div
-            className="modal-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-confirmar"
-            onClick={(e) => e.target === e.currentTarget && setConfirmarBorrado(false)}
-          >
-            <div className="modal-card" style={{ marginTop: "20vh" }}>
-              <div className="modal-header">
-                <h2 id="titulo-confirmar">Confirmar eliminación</h2>
-              </div>
-              <p>¿Eliminar este elemento? Esta acción no se puede deshacer.</p>
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  className="delete-button"
-                  onClick={() => onEliminar(formData.id)}
-                >
-                  Confirmar eliminación
-                </button>
-                <button
-                  type="button"
-                  className="modal-cancel-button"
-                  onClick={() => setConfirmarBorrado(false)}
-                >
-                  Cancelar
-                </button>
-              </div>
+
+      {formData.esDigital && (
+        <>
+          <label htmlFor="edit-contenidoDigital">Contenido del Cuento Digital</label>
+          <div className="auth-input" style={{ padding: "0.5rem" }}>
+            <textarea
+              id="edit-contenidoDigital"
+              rows={4}
+              value={formData.contenidoDigital || ""}
+              onChange={(e) => setField("contenidoDigital", e.target.value)}
+              placeholder="Escribe aquí el texto legible para lectura en voz alta..."
+              style={{ width: "100%", border: "none", outline: "none", resize: "vertical", fontFamily: "inherit" }}
+            />
+          </div>
+        </>
+      )}
+
+      <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "1rem" }}>
+        {!confirmarBorrado ? (
+          <>
+            <button
+              type="button"
+              className="delete-button"
+              style={{
+                background: "var(--color-danger-50)",
+                color: "var(--color-danger-600)",
+                border: "1px solid var(--color-danger-600)",
+                padding: "0.6rem 1rem",
+                borderRadius: "var(--radius-md)",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                marginRight: "auto"
+              }}
+              onClick={() => setConfirmarBorrado(true)}
+            >
+              <Trash2 size={16} /> Eliminar
+            </button>
+            <button
+              type="button"
+              className="reset-button"
+              onClick={onCancelar}
+              style={{ margin: 0 }}
+            >
+              Cancelar
+            </button>
+            <button className="auth-button" type="submit" style={{ marginTop: 0 }}>
+              Guardar cambios
+            </button>
+          </>
+        ) : (
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", width: "100%", justifyContent: "space-between" }}>
+            <span style={{ color: "var(--color-danger-600)", fontSize: "0.9rem", fontWeight: "600" }}>
+              ¿Confirmás eliminar este libro?
+            </span>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button
+                type="button"
+                className="reset-button"
+                onClick={() => setConfirmarBorrado(false)}
+                style={{ margin: 0 }}
+              >
+                No, cancelar
+              </button>
+              <button
+                type="button"
+                style={{
+                  background: "var(--color-danger-600)",
+                  color: "#fff",
+                  padding: "0.6rem 1rem",
+                  borderRadius: "var(--radius-md)",
+                  fontWeight: "700"
+                }}
+                onClick={() => onEliminar(formData.id)}
+              >
+                Sí, eliminar
+              </button>
             </div>
           </div>
         )}
+      </div>
     </form>
   );
 }
 
+function Catalog({ usuario }) {
+  const navigate = useNavigate();
+  const { showToast } = useToast();
 
-function Catalogo() {
   const [libros, setLibros] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
+  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState("Todos");
+  const [filtroFormato, setFiltroFormato] = useState("todos"); // todos | digital | fisico
+  const [filtroCiclo, setFiltroCiclo] = useState("Todos");
   const [paginaActual, setPaginaActual] = useState(1);
   const [libroEditando, setLibroEditando] = useState(null);
-  const [anuncio, setAnuncio] = useState("");
 
-  const botonQueAbrioModal = useRef(null);
-  const primerCampoModal   = useRef(null);
-  const anuncioRef         = useRef(null);
+  const [escuchando, setEscuchando] = useState(false);
+  const [reconocedor, setReconocedor] = useState(null);
 
-  const usuario = useMemo(
-    () => JSON.parse(localStorage.getItem("usuarioLogueado")),
-    []
-  );
+  const esBibliotecario = Boolean(usuario);
 
-  useEffect(() => { setLibros(obtenerLibros()); }, []);
-
+  const cargarLibros = useCallback(async () => {
+    setCargando(true);
+    try {
+      const datos = await obtenerLibros();
+      setLibros(datos);
+    } catch (err) {
+      console.error(err);
+      showToast("Error al cargar los libros", "error");
+    } finally {
+      setCargando(false);
+    }
+  }, [showToast]);
 
   useEffect(() => {
-    if (!libroEditando) {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-      return;
+    cargarLibros();
+  }, [cargarLibros]);
+
+  // Búsqueda por Voz
+  const toggleEscucha = () => {
+    if (escuchando) {
+      if (reconocedor) reconocedor.stop();
+      setEscuchando(false);
+    } else {
+      const rec = obtenerReconocedorVoz(
+        (transcript) => {
+          setBusqueda(transcript);
+          setPaginaActual(1);
+          showToast(`Buscando por voz: "${transcript}"`, "info");
+          setEscuchando(false);
+        },
+        (error) => {
+          console.error("Error en voz:", error);
+          showToast("No se detectó la voz. Intentá de nuevo.", "warning");
+          setEscuchando(false);
+        },
+        () => setEscuchando(false)
+      );
+
+      if (rec) {
+        setReconocedor(rec);
+        setEscuchando(true);
+        rec.start();
+      } else {
+        showToast("Reconocimiento de voz no disponible en este navegador.", "warning");
+      }
     }
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    document.body.style.overflow = "hidden";
-    document.body.style.paddingRight = `${scrollbarWidth}px`;
-    return () => {
-      document.body.style.overflow = "";
-      document.body.style.paddingRight = "";
-    };
-  }, [libroEditando]);
+  };
 
-
-  useEffect(() => {
-    if (libroEditando && primerCampoModal.current) {
-      primerCampoModal.current.focus();
-    }
-  }, [libroEditando]);
-
+  // Filtrado reactivo
   const librosFiltrados = useMemo(() => {
-    const query = busqueda.toLowerCase();
-    return libros.filter(({ titulo, autor, categoria }) =>
-      `${titulo} ${autor} ${categoria}`.toLowerCase().includes(query)
-    );
-  }, [libros, busqueda]);
+    const query = busqueda.toLowerCase().trim();
+    return libros.filter(({ titulo, autor, categoria, esDigital, ciclo }) => {
+      const matchQuery = !query || `${titulo} ${autor} ${categoria}`.toLowerCase().includes(query);
+      const matchCat = categoriaSeleccionada === "Todos" || categoria === categoriaSeleccionada;
+      const matchFormato =
+        filtroFormato === "todos" ||
+        (filtroFormato === "digital" && esDigital) ||
+        (filtroFormato === "fisico" && !esDigital);
+      const matchCiclo = filtroCiclo === "Todos" || ciclo === filtroCiclo;
 
+      return matchQuery && matchCat && matchFormato && matchCiclo;
+    });
+  }, [libros, busqueda, categoriaSeleccionada, filtroFormato, filtroCiclo]);
 
-  useEffect(() => {
-    if (!anuncioRef.current) return;
-    anuncioRef.current.textContent =
-      librosFiltrados.length === 0 && busqueda.trim()
-        ? `No se encontraron libros para "${busqueda}".`
-        : "";
-
-  }, [librosFiltrados, busqueda]);
-
-  const totalPaginas = Math.ceil(librosFiltrados.length / LIBROS_POR_PAGINA);
+  const totalPaginas = Math.ceil(librosFiltrados.length / LIBROS_POR_PAGINA) || 1;
 
   const librosPaginados = useMemo(() => {
     const ultimo = paginaActual * LIBROS_POR_PAGINA;
     return librosFiltrados.slice(ultimo - LIBROS_POR_PAGINA, ultimo);
   }, [librosFiltrados, paginaActual]);
 
-  const handleBusqueda = (e) => {
-    setBusqueda(e.target.value);
-    setPaginaActual(1);
+  const handleGuardarLibro = async (formData) => {
+    try {
+      const actualizados = await actualizarLibro(formData);
+      setLibros(actualizados);
+      setLibroEditando(null);
+      showToast("¡Libro actualizado con éxito!", "success");
+    } catch (e) {
+      console.error(e);
+      showToast("Error al guardar los cambios", "error");
+    }
   };
 
-  const abrirModalEdicion = useCallback((libro, boton) => {
-    if (!usuario) return;
-    botonQueAbrioModal.current = boton;
-    setLibroEditando(libro);
-  }, [usuario]);
-
-
-  const cerrarModal = useCallback(() => {
-    setLibroEditando(null);
-    setTimeout(() => botonQueAbrioModal.current?.focus(), 0);
-  }, []);
-
-  const handleGuardar = useCallback((formData) => {
-    setLibros(actualizarLibro(formData));
-    setAnuncio("Libro guardado correctamente.");
-    cerrarModal();
-  }, [cerrarModal]);
-
-  const handleEliminar = useCallback((id) => {
-    setLibros(eliminarLibro(id));
-    setAnuncio("Libro eliminado.");
-    cerrarModal();
-  }, [cerrarModal]);
-
-
-  const handleModalKeyDown = (e) => {
-    if (e.key === "Escape") { cerrarModal(); return; }
-    if (e.key !== "Tab") return;
-
-    const focusables = e.currentTarget.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const primero = focusables[0];
-    const ultimo  = focusables[focusables.length - 1];
-
-    if (e.shiftKey) {
-      if (document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
-    } else {
-      if (document.activeElement === ultimo)  { e.preventDefault(); primero.focus(); }
+  const handleEliminarLibro = async (id) => {
+    try {
+      const actualizados = await eliminarLibro(id);
+      setLibros(actualizados);
+      setLibroEditando(null);
+      showToast("Libro eliminado correctamente", "info");
+    } catch (e) {
+      console.error(e);
+      showToast("Error al eliminar libro", "error");
     }
+  };
+
+  const handleResetFilters = () => {
+    setBusqueda("");
+    setCategoriaSeleccionada("Todos");
+    setFiltroFormato("todos");
+    setFiltroCiclo("Todos");
+    setPaginaActual(1);
   };
 
   return (
     <div className="catalog-page">
-      <h1 className="sr-only">Catálogo Digital – Biblioteca Escolar</h1>
-
-
-      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {anuncio}
-      </p>
-
-      <section className="catalog-card" aria-labelledby="titulo-catalogo">
-        <div className="catalog-header">
-          <h2 id="titulo-catalogo" className="section-title">
-            <BookOpen className="section-icon" aria-hidden="true" />
-            Catálogo Digital
+      <div className="section-header-row">
+        <div className="section-title-wrap">
+          <h2>
+            <BookOpen className="stat-icon-blue" style={{ width: "32px", height: "32px", borderRadius: "8px", padding: "4px" }} aria-hidden="true" />
+            Catálogo de Lectura
           </h2>
-          {usuario && (
-            <Link to="/create-book" className="add-book-button">
-              Agregar Libro
-            </Link>
-          )}
+          <p>Explorá libros impresos, cuentos digitales y material educativo curado para cada ciclo.</p>
         </div>
 
-        <label htmlFor="buscador" className="search-box">
-          <Search className="search-icon" aria-hidden="true" />
-          <span className="sr-only">Buscar libro</span>
-          <input
-            id="buscador"
-            type="search"
-            placeholder="Buscar por título, autor o categoría..."
-            value={busqueda}
-            onChange={handleBusqueda}
-          />
-        </label>
+        {esBibliotecario && (
+          <Link to="/create-book" className="btn-hero-primary" style={{ background: "var(--color-primary-600)", color: "#fff" }}>
+            <Plus size={18} aria-hidden="true" />
+            <span>Agregar Libro</span>
+          </Link>
+        )}
+      </div>
 
-        <p
-          ref={anuncioRef}
-          className="catalog-empty"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
+      {/* Barra de Búsqueda */}
+      <div className="catalog-search-bar">
+        <Search size={20} color="var(--color-text-light)" aria-hidden="true" />
+        <input
+          type="search"
+          placeholder={escuchando ? "Escuchando... di un título o autor" : "Buscar por título, autor o tema..."}
+          value={busqueda}
+          onChange={(e) => {
+            setBusqueda(e.target.value);
+            setPaginaActual(1);
+          }}
+          aria-label="Buscar en el catálogo"
         />
+        {busqueda && (
+          <button
+            type="button"
+            className="search-action-btn"
+            onClick={() => setBusqueda("")}
+            aria-label="Limpiar texto de búsqueda"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={toggleEscucha}
+          className={`search-action-btn ${escuchando ? "listening" : ""}`}
+          aria-label={escuchando ? "Detener micrófono de búsqueda por voz" : "Buscar por comando de voz"}
+          title="Búsqueda por voz"
+        >
+          {escuchando ? <MicOff size={20} aria-hidden="true" /> : <Mic size={20} aria-hidden="true" />}
+        </button>
+      </div>
 
-        {librosPaginados.length > 0 && (
-          <ul className="book-grid" role="list" aria-label="Lista de libros">
+      {/* Filtros de Categorías */}
+      <div className="filter-pills-row" role="group" aria-label="Filtrar por categoría">
+        {CATEGORIAS.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            className={`filter-pill ${categoriaSeleccionada === cat ? "active" : ""}`}
+            onClick={() => {
+              setCategoriaSeleccionada(cat);
+              setPaginaActual(1);
+            }}
+            aria-pressed={categoriaSeleccionada === cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Formato y Ciclo */}
+      <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1.5rem", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          <span style={{ fontSize: "0.85rem", fontWeight: "700", color: "var(--color-text-muted)" }}>Formato:</span>
+          <button
+            type="button"
+            className={`filter-pill ${filtroFormato === "todos" ? "active" : ""}`}
+            onClick={() => setFiltroFormato("todos")}
+            style={{ padding: "0.35rem 0.75rem", fontSize: "0.8rem" }}
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            className={`filter-pill ${filtroFormato === "digital" ? "active" : ""}`}
+            onClick={() => setFiltroFormato("digital")}
+            style={{ padding: "0.35rem 0.75rem", fontSize: "0.8rem" }}
+          >
+            <span>Digital </span>
+            <span className="sr-only">formato audiolibro y texto digital</span>
+            <span aria-hidden="true">🎧</span>
+          </button>
+          <button
+            type="button"
+            className={`filter-pill ${filtroFormato === "fisico" ? "active" : ""}`}
+            onClick={() => setFiltroFormato("fisico")}
+            style={{ padding: "0.35rem 0.75rem", fontSize: "0.8rem" }}
+          >
+            <span>Impreso </span>
+            <span className="sr-only">formato libro físico en estantería</span>
+            <span aria-hidden="true">📖</span>
+          </button>
+        </div>
+
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginLeft: "auto" }}>
+          <span style={{ fontSize: "0.85rem", fontWeight: "700", color: "var(--color-text-muted)" }}>Ciclo:</span>
+          <select
+            value={filtroCiclo}
+            onChange={(e) => {
+              setFiltroCiclo(e.target.value);
+              setPaginaActual(1);
+            }}
+            style={{
+              padding: "0.4rem 0.8rem",
+              borderRadius: "var(--radius-md)",
+              border: "1px solid var(--color-border)",
+              fontFamily: "inherit",
+              fontSize: "0.85rem",
+              background: "var(--color-surface)",
+              color: "var(--color-text-main)"
+            }}
+            aria-label="Filtrar por ciclo escolar"
+          >
+            {CICLOS.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Grid de Libros o Skeletons */}
+      {cargando ? (
+        <div className="books-grid">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <BookSkeleton key={i} />
+          ))}
+        </div>
+      ) : librosFiltrados.length === 0 ? (
+        <EmptyState
+          title="No encontramos libros que coincidan"
+          description="Intentá buscar con otros términos, seleccionando otra categoría o restableciendo los filtros."
+          actionText="Restablecer todos los filtros"
+          onAction={handleResetFilters}
+        />
+      ) : (
+        <>
+          <div className="books-grid">
             {librosPaginados.map((libro) => (
-              <li key={libro.id ?? libro.titulo}>
-                <article
-                  className={`book-card ${usuario ? "editable-card" : ""}`}
-                  aria-label={`${libro.titulo} de ${libro.autor}`}
-                  onClick={(e) => abrirModalEdicion(libro, e.currentTarget)}
-                  role={usuario ? "button" : undefined}
-                  tabIndex={usuario ? 0 : undefined}
-                  onKeyDown={(e) => {
-                    if (!usuario) return;
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      abrirModalEdicion(libro, e.currentTarget);
-                    }
-                  }}
-                >
-                  <div className="book-image-wrapper">
-                    {libro.imagen ? (
-                      <img src={libro.imagen} alt={`Portada de ${libro.titulo}`} />
-                    ) : (
-                      <div className="not-available" aria-hidden="true">No Disponible</div>
+              <article key={libro.id} className="book-card">
+                <div className="book-cover-container">
+                  <img
+                    src={libro.imagen || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&q=80"}
+                    alt={`Portada del libro ${libro.titulo}`}
+                    loading="lazy"
+                  />
+                  <span
+                    className={`book-availability-badge ${libro.disponible !== false ? "badge-available" : "badge-unavailable"}`}
+                    aria-label={`Disponibilidad: ${libro.disponible !== false ? "Disponible en biblioteca" : "En préstamo actualmente"}`}
+                  >
+                    <span aria-hidden="true">{libro.disponible !== false ? "Disponible" : "En préstamo"}</span>
+                  </span>
+                </div>
+
+                <div className="book-info">
+                  <h3 className="book-title">{libro.titulo}</h3>
+                  <p className="book-author">Por {libro.autor}</p>
+
+                  <div className="book-tags">
+                    <span className="book-tag" aria-label={`Categoría: ${libro.categoria}`}>
+                      <span aria-hidden="true">{libro.categoria}</span>
+                    </span>
+                    {libro.ciclo && (
+                      <span className="book-tag" aria-label={`Ciclo escolar: ${libro.ciclo}`}>
+                        <span aria-hidden="true">{libro.ciclo}</span>
+                      </span>
+                    )}
+                    {libro.esDigital && (
+                      <span className="book-tag tag-digital" aria-label="Formato: Cuento digital y audiolibro">
+                        <span aria-hidden="true">Digital / Audio</span>
+                      </span>
                     )}
                   </div>
-                  <h3>{libro.titulo}</h3>
-                  <p>{libro.autor}</p>
-                  <div className="book-tags">
-                    <span className="book-tag">{libro.categoria}</span>
-                    <span
-                      className={`book-status ${libro.disponible ? "status-available" : "status-unavailable"}`}
+
+                  <div className="book-actions">
+                    <Link
+                      to={`/viewer/${libro.id}`}
+                      className="btn-read-digital"
+                      aria-label={`${libro.esDigital ? "Leer y escuchar cuento digital" : "Ver detalles de libro impreso"}: ${libro.titulo}`}
                     >
-                      {libro.disponible ? "Disponible" : "No disponible"}
-                    </span>
+                      <BookMarked size={16} aria-hidden="true" />
+                      <span>{libro.esDigital ? "Leer / Escuchar" : "Ver Ficha"}</span>
+                    </Link>
+
+                    {esBibliotecario && (
+                      <button
+                        type="button"
+                        className="btn-edit-book"
+                        onClick={() => setLibroEditando(libro)}
+                        aria-label={`Editar información del libro ${libro.titulo}`}
+                        title="Editar libro"
+                      >
+                        <Edit3 size={18} aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
-                </article>
-              </li>
+                </div>
+              </article>
             ))}
-          </ul>
-        )}
-
-        {totalPaginas > 1 && (
-          <nav className="pagination" aria-label="Paginación del catálogo">
-            <button
-              type="button"
-              onClick={() => setPaginaActual((p) => Math.max(p - 1, 1))}
-              disabled={paginaActual === 1}
-              aria-label="Página anterior"
-            >
-              Anterior
-            </button>
-            <span aria-live="polite" aria-atomic="true">
-              Página {paginaActual} de {totalPaginas}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPaginaActual((p) => Math.min(p + 1, totalPaginas))}
-              disabled={paginaActual === totalPaginas}
-              aria-label="Página siguiente"
-            >
-              Siguiente
-            </button>
-          </nav>
-        )}
-      </section>
-
-      {libroEditando && (
-        <div
-          className="modal-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-modal"
-          onKeyDown={handleModalKeyDown}
-          onClick={(e) => e.target === e.currentTarget && cerrarModal()}
-        >
-          <div className="modal-card">
-            <div className="modal-header">
-              <h2 id="titulo-modal">Editar libro</h2>
-              <button
-                className="modal-close-button"
-                type="button"
-                onClick={cerrarModal}
-                aria-label="Cerrar modal de edición"
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
-            </div>
-
-            <FormularioEdicion
-              libro={libroEditando}
-              onGuardar={handleGuardar}
-              onEliminar={handleEliminar}
-              primerCampoRef={primerCampoModal}
-            />
           </div>
-        </div>
+
+          {/* Paginación */}
+          {totalPaginas > 1 && (
+            <nav className="pagination" aria-label="Páginas del catálogo">
+              <button
+                type="button"
+                className="page-btn"
+                onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+                disabled={paginaActual === 1}
+                aria-label="Página anterior"
+              >
+                <span aria-hidden="true">←</span>
+              </button>
+              {Array.from({ length: totalPaginas }).map((_, i) => (
+                <button
+                  key={i + 1}
+                  type="button"
+                  className={`page-btn ${paginaActual === i + 1 ? "active" : ""}`}
+                  onClick={() => setPaginaActual(i + 1)}
+                  aria-label={`Página ${i + 1}`}
+                  aria-current={paginaActual === i + 1 ? "page" : undefined}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                type="button"
+                className="page-btn"
+                onClick={() => setPaginaActual((p) => Math.min(totalPaginas, p + 1))}
+                disabled={paginaActual === totalPaginas}
+                aria-label="Página siguiente"
+              >
+                <span aria-hidden="true">→</span>
+              </button>
+            </nav>
+          )}
+        </>
       )}
+
+      {/* Modal Accesible de Edición */}
+      <Modal
+        isOpen={Boolean(libroEditando)}
+        onClose={() => setLibroEditando(null)}
+        title={libroEditando ? `Editar: ${libroEditando.titulo}` : "Editar Libro"}
+      >
+        {libroEditando && (
+          <FormularioEdicion
+            libro={libroEditando}
+            onGuardar={handleGuardarLibro}
+            onEliminar={handleEliminarLibro}
+            onCancelar={() => setLibroEditando(null)}
+          />
+        )}
+      </Modal>
     </div>
   );
 }
 
-export default Catalogo;
+export default Catalog;
