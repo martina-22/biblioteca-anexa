@@ -216,7 +216,7 @@ function Accessibility({
         <article className="accessibility-block">
           <div className="block-title">
             <Sparkles size={22} color="var(--color-primary-600)" aria-hidden="true" />
-            <h3 id={dyslexiaDescId} style={{ margin: 0, fontSize: "1.1rem" }}>Tipografía de Lectura Fácil (Lexend)</h3>
+            <h3 id={dyslexiaDescId} style={{ margin: 0, fontSize: "1.1rem" }}>Tipografía de Lectura Fácil </h3>
           </div>
 
           <p id={dyslexiaHelpId} style={{ color: "var(--color-text-muted)", fontSize: "0.88rem", margin: "0.25rem 0 1rem" }}>
