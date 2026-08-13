@@ -305,9 +305,9 @@ function Catalog({ usuario }) {
   useEffect(() => {
     if (cargando) return;
     if (librosFiltrados.length === 0) {
-      setAnuncioBusqueda("No hay resultados. No se encontraron libros que coincidan con la búsqueda.");
+      setAnuncioBusqueda("No hay resultados");
     } else {
-      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${librosFiltrados.length} ${librosFiltrados.length === 1 ? 'libro' : 'libros'} en el catálogo.`);
+      setAnuncioBusqueda(`Se encontraron ${librosFiltrados.length} ${librosFiltrados.length === 1 ? 'libro' : 'libros'}`);
     }
   }, [librosFiltrados, busqueda, cargando]);
 
@@ -353,7 +353,7 @@ function Catalog({ usuario }) {
   return (
     <div className="catalog-page">
       {/* Región viva de anuncio para lectores de pantalla */}
-      <div id="status-busqueda" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <div id="status-busqueda" className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {anuncioBusqueda}
       </div>
 

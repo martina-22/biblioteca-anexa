@@ -286,9 +286,9 @@ function Activity({ usuario }) {
   useEffect(() => {
     if (cargando) return;
     if (eventosFiltrados.length === 0) {
-      setAnuncioBusqueda("No hay resultados. No se encontraron actividades que coincidan con la búsqueda.");
+      setAnuncioBusqueda("No hay resultados");
     } else {
-      setAnuncioBusqueda(`Búsqueda actualizada: se encontraron ${eventosFiltrados.length} ${eventosFiltrados.length === 1 ? 'actividad' : 'actividades'} en la agenda.`);
+      setAnuncioBusqueda(`Se encontraron ${eventosFiltrados.length} ${eventosFiltrados.length === 1 ? 'actividad' : 'actividades'}`);
     }
   }, [eventosFiltrados, busqueda, cargando]);
 
@@ -326,7 +326,7 @@ function Activity({ usuario }) {
   return (
     <div className="activities-page">
       {/* Región viva de anuncio para lectores de pantalla */}
-      <div id="status-actividades" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <div id="status-actividades" className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {anuncioBusqueda}
       </div>
 
