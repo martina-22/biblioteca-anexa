@@ -234,6 +234,7 @@ function Home({ usuario }) {
 
   // Región viva para el Narrador de Windows
   const [anuncioMapa, setAnuncioMapa] = useState("");
+  const [anuncioJuego, setAnuncioJuego] = useState("");
 
   // Estados de la Tortuga
   const [turtlePos, setTurtlePos] = useState({ x: 32, y: 22 });
@@ -356,11 +357,13 @@ function Home({ usuario }) {
           if (nombreSala.toLowerCase() === pasoActual.salaCorrecta.toLowerCase()) {
             setJuegoFeedback(pasoActual.explicacion);
             setJuegoAcierto(true);
-            setAnuncioMapa(`¡Correcto! Encontraste el lugar: ${info?.titulo}. ${pasoActual.explicacion}`);
+            const recompensaLibro = todosLibros.find((l) => l.id === pasoActual.recompensa);
+            const recompensaText = recompensaLibro ? `. Recompensa desbloqueada: libro ${recompensaLibro.titulo}.` : "";
+            setAnuncioJuego(`¡Correcto! Encontraste el lugar: ${info?.titulo}. ${pasoActual.explicacion}${recompensaText} Presioná la tecla Tabulador para ir al botón de Siguiente Acertijo o Leer Cuento.`);
             setEstadoDonato("⭐ ¡Acertaste el lugar!");
           } else {
             setJuegoFeedback("❌ Aquí no está el personaje. ¡Probá en otra sala del plano escolar!");
-            setAnuncioMapa(`Aquí no está. Probá en otra sala del plano escolar.`);
+            setAnuncioJuego("Aquí no está. Probá seleccionando otra sala en el plano escolar.");
             setEstadoDonato("❓ Aquí no está... ¡Probá otra sala!");
           }
         } else if (!juegoIniciado) {
@@ -398,7 +401,7 @@ function Home({ usuario }) {
     setJuegoFeedback("");
     setJuegoAcierto(false);
     setMostrarPistaExtra(false);
-    setAnuncioMapa(`Modo Misión Literaria iniciado. Primer acertijo: ${PISTAS_JUEGO[0].pregunta}`);
+    setAnuncioJuego(`¡Misión iniciada! Acertijo 1 de ${PISTAS_JUEGO.length}: ${PISTAS_JUEGO[0].pregunta}`);
   };
 
   const siguientePista = () => {
@@ -408,14 +411,14 @@ function Home({ usuario }) {
       setJuegoFeedback("");
       setJuegoAcierto(false);
       setMostrarPistaExtra(false);
-      setAnuncioMapa(`Acertijo ${siguiente + 1}: ${PISTAS_JUEGO[siguiente].pregunta}`);
+      setAnuncioJuego(`Acertijo ${siguiente + 1} de ${PISTAS_JUEGO.length}: ${PISTAS_JUEGO[siguiente].pregunta}`);
     } else {
       setJuegoIniciado(false);
       setJuegoPaso(0);
       setJuegoFeedback("🎉 ¡Felicidades! Completaste toda la búsqueda con la tortuga sabia Donato.");
       setJuegoAcierto(false);
       setMostrarPistaExtra(false);
-      setAnuncioMapa("¡Felicidades! Has completado con éxito toda la misión literaria.");
+      setAnuncioJuego("🎉 ¡Felicidades! Has completado con éxito toda la misión de Donato.");
     }
   };
 
@@ -464,6 +467,16 @@ function Home({ usuario }) {
         aria-atomic="true"
       >
         {anuncioMapa}
+      </div>
+
+      {/* Anunciador asertivo exclusivo para eventos inmediatos del Juego */}
+      <div
+        className="sr-only"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+      >
+        {anuncioJuego}
       </div>
 
       {/* Hero Section */}
@@ -570,7 +583,7 @@ function Home({ usuario }) {
                 type="button"
                 onClick={() => {
                   setJuegoIniciado(false);
-                  setAnuncioMapa("Misión literaria cancelada.");
+                  setAnuncioJuego("Misión literaria cancelada. Volviendo al plano libre.");
                 }}
                 style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.4)", color: "#ffffff", fontSize: "0.82rem", padding: "0.25rem 0.6rem", borderRadius: "6px", cursor: "pointer" }}
                 aria-label="Salir de la misión literaria"
@@ -587,7 +600,13 @@ function Home({ usuario }) {
             <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap", marginTop: "0.5rem" }}>
               <button
                 type="button"
-                onClick={() => setMostrarPistaExtra((v) => !v)}
+                onClick={() => {
+                  const nuevo = !mostrarPistaExtra;
+                  setMostrarPistaExtra(nuevo);
+                  if (nuevo) {
+                    setAnuncioJuego(`Pista extra: ${PISTAS_JUEGO[juegoPaso].pistaExtra}`);
+                  }
+                }}
                 style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "#ffffff", padding: "0.3rem 0.7rem", borderRadius: "6px", fontSize: "0.82rem", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
               >
                 <HelpCircle size={15} aria-hidden="true" />

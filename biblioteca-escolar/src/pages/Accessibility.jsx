@@ -60,7 +60,7 @@ function Accessibility({
   const toggleDyslexia = (checked) => {
     setDyslexiaFont(checked);
     showToast(
-      checked ? "Tipografía de lectura fácil activada (Lexend)" : "Tipografía estándar restablecida",
+      checked ? "Tipografía de lectura fácil activada " : "Tipografía estándar restablecida",
       "success"
     );
   };
@@ -98,7 +98,7 @@ function Accessibility({
               Lectores de Pantalla y Narrador de Windows
             </h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", marginTop: "0.4rem" }}>
-              Esta aplicación está 100% optimizada para funcionar directamente con el <strong>Narrador nativo de Windows</strong>, <strong>NVDA</strong> y <strong>JAWS</strong> mediante estándares WCAG 2.1 AA.
+              Esta aplicación está 100% optimizada para funcionar directamente con el <strong>Narrador nativo de Windows</strong>, <strong>NVDA</strong>
             </p>
           </div>
         </div>
@@ -145,12 +145,7 @@ function Accessibility({
           </div>
         </div>
 
-        <div className="narrator-status-banner" role="status" aria-live="polite">
-          <ShieldCheck size={20} color="var(--color-success-600)" aria-hidden="true" />
-          <span>
-            Todo el código cuenta con marcado semántico (<code>role</code>, <code>aria-live</code>, <code>aria-label</code> y focos controlados) para que el Narrador lea estados, respuestas de juegos y cambios de página en tiempo real.
-          </span>
-        </div>
+     
       </section>
 
       {/* 2. Preferencias Visuales y de Personalización */}
