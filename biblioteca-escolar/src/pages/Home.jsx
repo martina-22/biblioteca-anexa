@@ -503,7 +503,7 @@ function Home({ usuario }) {
             </Link>
             <Link to="/accessibility" className="btn-hero-secondary" style={{ background: "rgba(255,255,255,0.12)" }}>
               <ShieldCheck size={20} aria-hidden="true" />
-              <span>Accesibilidad (Narrador)</span>
+              <span>Accesibilidad</span>
             </Link>
           </div>
         </div>
@@ -765,12 +765,12 @@ function Home({ usuario }) {
             type="button"
             role="tab"
             aria-selected={filtroPiso === "actividades"}
-            aria-label={`Filtrar salas con actividades hoy, ${salasConEventos.size} ${salasConEventos.size === 1 ? 'espacio' : 'espacios'}`}
+            aria-label={`Filtrar salas con actividades, ${salasConEventos.size} ${salasConEventos.size === 1 ? 'espacio' : 'espacios'}`}
             className={`map-floor-tab ${filtroPiso === "actividades" ? "active" : ""}`}
             onClick={() => setFiltroPiso("actividades")}
           >
             <CalendarDays size={16} aria-hidden="true" />
-            <span>Con Actividades Hoy ({salasConEventos.size})</span>
+            <span>Con Actividades ({salasConEventos.size})</span>
           </button>
         </div>
 
@@ -859,7 +859,7 @@ function Home({ usuario }) {
                     type="button"
                     className={`map-room map-room-card ${esActiva ? "active-room" : ""} ${!estaFiltrada ? "room-dimmed" : ""}`}
                     onClick={() => handleSeleccionarSala(nombreSala)}
-                    aria-label={`Espacio: ${info?.titulo || nombreSala}. Ubicación: ${info?.piso}. ${tieneActividad ? `Cuenta con ${eventosContar} ${eventosContar === 1 ? 'actividad programada' : 'actividades programadas'}.` : 'Sin actividades programadas hoy.'} ${esActiva ? 'La mascota Donato se encuentra aquí actualmente.' : 'Presiona Enter para enviar a Donato aquí y ver detalles.'}`}
+                    aria-label={`Espacio: ${info?.titulo || nombreSala}. Ubicación: ${info?.piso}. ${tieneActividad ? `Cuenta con ${eventosContar} ${eventosContar === 1 ? 'actividad programada' : 'actividades programadas'}.` : 'Sin actividades programadas.'} ${esActiva ? 'La mascota Donato se encuentra aquí actualmente.' : 'Presiona Enter para enviar a Donato aquí y ver detalles.'}`}
                     aria-current={esActiva ? "location" : undefined}
                   >
                     {/* Indicador de Puerta / Acceso a la Calle */}

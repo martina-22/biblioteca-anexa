@@ -13,6 +13,7 @@ const FONT_SIZE_STEP = 2;
 function Accessibility({
   dyslexiaFont,
   setDyslexiaFont,
+  setDyslexiaFont,
   highContrast,
   setHighContrast,
   reducedMotion,
@@ -95,10 +96,10 @@ function Accessibility({
           <div className="section-title-wrap">
             <h2 id="titulo-narrador-windows" style={{ display: "flex", alignItems: "center", gap: "0.6rem", margin: 0 }}>
               <Laptop className="stat-icon-blue" style={{ width: "32px", height: "32px", borderRadius: "8px", padding: "4px" }} aria-hidden="true" />
-              Lectores de Pantalla y Narrador de Windows
+              Lectores de Pantalla
             </h2>
             <p style={{ color: "var(--color-text-muted)", fontSize: "0.95rem", marginTop: "0.4rem" }}>
-              Esta aplicación está 100% optimizada para funcionar directamente con el <strong>Narrador nativo de Windows</strong>, <strong>NVDA</strong>
+              Esta aplicación está optimizada para funcionar con <strong>Lectores de Pantalla</strong>,
             </p>
           </div>
         </div>
@@ -212,7 +213,7 @@ function Accessibility({
           </button>
         </article>
 
-        {/* Tipografía Lectura Fácil (Lexend / Dislexia) */}
+        {/* Tipografía Lectura Fácil  */}
         <article className="accessibility-block">
           <div className="block-title">
             <Sparkles size={22} color="var(--color-primary-600)" aria-hidden="true" />
@@ -220,7 +221,7 @@ function Accessibility({
           </div>
 
           <p id={dyslexiaHelpId} style={{ color: "var(--color-text-muted)", fontSize: "0.88rem", margin: "0.25rem 0 1rem" }}>
-            Aplica una tipografía con espaciado y caracteres diferenciados para reducir la fatiga visual y facilitar la lectura en personas con dislexia.
+            Aplica una tipografía con espaciado y caracteres diferenciados para reducir la fatiga visual y facilitar la lectura en personas con dificultad visual.
           </p>
 
           <label className="switch">
