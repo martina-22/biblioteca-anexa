@@ -7,9 +7,9 @@ import {
 import { useToast } from "./Toast";
 
 const NAV_LINKS = [
-  { to: "/",             label: "Inicio",       icon: House },
-  { to: "/catalog",     label: "Catálogo",     icon: BookOpen },
-  { to: "/activity",    label: "Actividades",  icon: CalendarDays },
+  { to: "/", label: "Inicio", icon: House },
+  { to: "/catalog", label: "Catálogo", icon: BookOpen },
+  { to: "/activity", label: "Actividades", icon: CalendarDays },
   { to: "/accessibility", label: "Accesibilidad", icon: Settings },
 ];
 
@@ -48,12 +48,12 @@ function Header({ usuario, cerrarSesion }) {
   return (
     <header className="main-header">
       <div className="header-container">
-        <Link to="/" className="logo-section" aria-label="Ir a la página principal de la Biblioteca Escuela Anexa">
+        <Link to="/" className="logo-section" aria-label="Ir a la página principal de la Biblioteca Escolar ">
           <div className="logo-badge" aria-hidden="true">
             <BookOpen className="nav-icon-header" />
           </div>
           <div>
-            <h1>Biblioteca Escuela Anexa</h1>
+            <h1>Biblioteca Escolar </h1>
             <p>Tu espacio de lectura y aprendizaje</p>
           </div>
         </Link>

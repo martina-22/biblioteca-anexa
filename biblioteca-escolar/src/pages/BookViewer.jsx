@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Play, Square, Volume2, BookOpen, Type, Minus, Plus, Gauge, Sparkles } from "lucide-react";
+import { ArrowLeft, Play, Square, Volume2, BookOpen, Type, Minus, Plus, Gauge } from "lucide-react";
 import { obtenerLibros } from "../services/bookService";
 import { stopSpeaking } from "../services/accessibilityService";
 import { useToast } from "../components/Toast";
@@ -45,10 +45,10 @@ function BookViewer() {
 
   const parrafosConPalabras = useMemo(() => {
     if (!libro || !libro.contenidoDigital) return [];
-    
+
     let absoluteWordIndex = 0;
     const parrafos = libro.contenidoDigital.split(/\n+/);
-    
+
     return parrafos.map((parrafoText) => {
       const words = parrafoText.split(/\s+/).filter(Boolean);
       return words.map((word) => {
@@ -79,7 +79,7 @@ function BookViewer() {
       setTimeout(() => {
         const textoALeer = libro.contenidoDigital;
         const utterance = new SpeechSynthesisUtterance(textoALeer);
-        
+
         utterance.rate = playbackRate;
         utterance.lang = "es-ES";
 
@@ -290,7 +290,6 @@ function BookViewer() {
               </div>
 
               <footer style={{ marginTop: "3rem", padding: "1.5rem", background: "var(--color-bg-app)", borderRadius: "var(--radius-md)", textAlign: "center", border: "1px solid var(--color-border)" }} aria-hidden="true">
-                <Sparkles size={24} color="var(--color-primary-600)" aria-hidden="true" style={{ margin: "0 auto 0.5rem" }} />
                 <p style={{ margin: 0, fontWeight: "600" }}>
                   ¡Llegaste al final de la lectura! Esperamos que hayas disfrutado de este cuento.
                 </p>
@@ -304,7 +303,7 @@ function BookViewer() {
             >
               <div aria-hidden="true">
                 <h2 style={{ fontSize: "1.4rem", marginBottom: "1.5rem" }}>
-                  ¿Cómo solicitar y leer este libro en la Escuela Anexa?
+                  ¿Cómo solicitar y leer este libro en la Escuela ?
                 </h2>
                 <div style={{ display: "grid", gap: "1.25rem" }}>
                   <div style={{ background: "var(--color-bg-app)", padding: "1.25rem", borderRadius: "var(--radius-lg)", border: "1px solid var(--color-border)" }}>
@@ -312,7 +311,7 @@ function BookViewer() {
                       1. Ubicá la Biblioteca en el Plano
                     </h3>
                     <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                      La Biblioteca Central se encuentra en la planta alta de la Escuela Anexa (podés consultar el mapa interactivo en Inicio).
+                      La Biblioteca Central se encuentra en la planta alta de la Escuela  (podés consultar el mapa interactivo en Inicio).
                     </p>
                   </div>
 

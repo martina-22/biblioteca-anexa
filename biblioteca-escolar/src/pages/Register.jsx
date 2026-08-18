@@ -55,7 +55,7 @@ function Register() {
           <BookOpen className="auth-icon" aria-hidden="true" />
           <h1 id="titulo-registro" style={{ fontSize: "1.6rem", margin: "0 0 0.5rem" }}>Crear Cuenta</h1>
           <p style={{ color: "var(--color-text-muted)", margin: 0, fontSize: "0.95rem" }}>
-            Registrate para acceder a la biblioteca digital de la Escuela Anexa.
+            Registrate para acceder a la biblioteca digital de la Escuela .
           </p>
         </div>
 

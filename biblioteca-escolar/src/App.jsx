@@ -13,13 +13,13 @@ import BookViewer from "./pages/BookViewer";
 import { ToastProvider } from "./components/Toast";
 
 const TITULOS_PAGINAS = {
-  "/": "Inicio | Biblioteca Escuela Anexa",
-  "/activity": "Actividades Escolares | Biblioteca Escuela Anexa",
-  "/catalog": "Catálogo de Libros | Biblioteca Escuela Anexa",
-  "/accessibility": "Preferencias de Accesibilidad | Biblioteca Escuela Anexa",
-  "/login": "Iniciar Sesión | Biblioteca Escuela Anexa",
-  "/create-book": "Crear Nuevo Libro | Biblioteca Escuela Anexa",
-  "/create-event": "Crear Nueva Actividad | Biblioteca Escuela Anexa",
+  "/": "Inicio | Biblioteca Escolar ",
+  "/activity": "Actividades Escolares | Biblioteca Escolar ",
+  "/catalog": "Catálogo de Libros | Biblioteca Escolar ",
+  "/accessibility": "Preferencias de Accesibilidad | Biblioteca Escolar ",
+  "/login": "Iniciar Sesión | Biblioteca Escolar ",
+  "/create-book": "Crear Nuevo Libro | Biblioteca Escolar ",
+  "/create-event": "Crear Nueva Actividad | Biblioteca Escolar ",
 };
 
 function FocusAndRouteManager({ mainRef, setAnuncioRuta }) {
@@ -27,7 +27,7 @@ function FocusAndRouteManager({ mainRef, setAnuncioRuta }) {
 
   useEffect(() => {
     // Actualizar título del documento
-    const baseTitle = TITULOS_PAGINAS[location.pathname] || "Biblioteca Escuela Anexa";
+    const baseTitle = TITULOS_PAGINAS[location.pathname] || "Biblioteca Escolar ";
     document.title = baseTitle;
 
     // Anuncio para lectores de pantalla (Windows Narrador / NVDA)
@@ -162,4 +162,4 @@ function App() {
   );
 }
 
-export default App;
+export default App;

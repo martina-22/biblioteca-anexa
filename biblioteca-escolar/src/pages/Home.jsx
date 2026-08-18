@@ -1,6 +1,6 @@
 import {
   BookOpen, CalendarDays, Home as HomeIcon, CheckCircle, Info, X,
-  ExternalLink, Gamepad2, ArrowRight, Award, Clock, Sparkles, MapPin,
+  ExternalLink, Gamepad2, ArrowRight, Award, Clock, MapPin,
   Compass, DoorOpen, Trees, Coffee, Library, Layers, HelpCircle, VolumeX, ShieldCheck
 } from "lucide-react";
 import { obtenerLibros } from "../services/bookService";
@@ -36,7 +36,6 @@ const DETALLE_AULAS = {
   "Aulas 1-2": {
     titulo: "Aulas de 1º y 2º Grado (Primer Ciclo)",
     piso: "Planta Baja",
-    icono: Sparkles,
     colorTema: "amber",
     descripcion: "Aulas destinadas a los estudiantes más pequeños, donde comienzan su recorrido por la lectoescritura y desarrollan la imaginación, la creatividad y el aprendizaje.",
     interaccion: "Cajas Viajeras: una propuesta de la biblioteca que acerca mensualmente al aula un cofre con cuentos ilustrados de gran formato y títeres, promoviendo la lectura, la imaginación y el aprendizaje.",
@@ -56,7 +55,7 @@ const DETALLE_AULAS = {
     piso: "Planta Alta",
     icono: Library,
     colorTema: "purple",
-    descripcion: "El corazón cultural, tecnológico e intelectual de la Escuela Anexa: un espacio de encuentro con el conocimiento, pensado para la lectura, el estudio y la investigación en un ambiente tranquilo y acogedor.",
+    descripcion: "El corazón cultural, tecnológico e intelectual de la Escuela : un espacio de encuentro con el conocimiento, pensado para la lectura, el estudio y la investigación en un ambiente tranquilo y acogedor.",
     interaccion: "Servicios de la biblioteca que incluyen préstamo de libros impresos a domicilio, terminales para la lectura de libros digitales, un rincón de audiolibros con auriculares y acceso al catálogo en línea.",
     material: "semilla-acodisea"
   },
@@ -483,8 +482,7 @@ function Home({ usuario }) {
       <section className="hero-banner" aria-labelledby="hero-title">
         <div className="hero-content">
           <div className="hero-badge">
-            <Sparkles size={16} aria-hidden="true" />
-            <span>Biblioteca Escuela Anexa</span>
+            <span>Biblioteca Escolar </span>
           </div>
           <h1 id="hero-title" className="hero-title">
             Tu puerta de entrada al universo de la lectura
@@ -714,7 +712,6 @@ function Home({ usuario }) {
             <p>
               {juegoIniciado ? (
                 <span>
-                  <span aria-hidden="true">🎯 </span>
                   <span>Modo Misión activo: Seleccioná en el plano la sala que responde al acertijo.</span>
                 </span>
               ) : (
@@ -783,7 +780,7 @@ function Home({ usuario }) {
         <div
           className="map-canvas-container"
           role="region"
-          aria-label="Representación visual del plano escolar de la Escuela Anexa con calles y pasillos transitables"
+          aria-label="Representación visual del plano escolar de la Escuela  con calles y pasillos transitables"
         >
           <div className="map-stage">
             {/* Red de Calles y Pasillos Arquitectónicos */}
@@ -888,7 +885,7 @@ function Home({ usuario }) {
                       </span>
                       {tieneActividad && (
                         <span className="map-room-tag tag-activity">
-                          ⭐ {eventosContar} {eventosContar === 1 ? "actividad" : "actividades"}
+                          {eventosContar} {eventosContar === 1 ? "actividad" : "actividades"}
                         </span>
                       )}
                     </div>

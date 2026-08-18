@@ -31,7 +31,7 @@ function FormularioEdicionEvento({ evento, onGuardar, onEliminar, onCancelar, ub
 
   const setField = useCallback((campo, valor) =>
     setFormData((prev) => ({ ...prev, [campo]: valor })),
-  []);
+    []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -336,7 +336,7 @@ function Activity({ usuario }) {
             <CalendarDays className="stat-icon-amber" style={{ width: "32px", height: "32px", borderRadius: "8px", padding: "4px" }} aria-hidden="true" />
             Agenda y Actividades Escolares
           </h2>
-          <p>Descubrí los talleres de narración, clubes de lectura y actividades programadas en la Escuela Anexa.</p>
+          <p>Descubrí los talleres de narración, clubes de lectura y actividades programadas en la Escuela .</p>
         </div>
 
         {esBibliotecario && (

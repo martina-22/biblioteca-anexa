@@ -45,7 +45,7 @@ function Login({ setUsuario }) {
           <BookOpen className="auth-icon" aria-hidden="true" />
           <h1 id="titulo-login" style={{ fontSize: "1.6rem", margin: "0 0 0.5rem" }}>Iniciar Sesión</h1>
           <p id="desc-login" style={{ color: "var(--color-text-muted)", margin: 0, fontSize: "0.95rem" }}>
-            Ingresá a tu cuenta de la Biblioteca Escuela Anexa.
+            Ingresá a tu cuenta de la Biblioteca Escolar .
           </p>
         </div>
 
