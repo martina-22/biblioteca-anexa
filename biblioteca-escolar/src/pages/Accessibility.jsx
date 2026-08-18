@@ -13,7 +13,6 @@ const FONT_SIZE_STEP = 2;
 function Accessibility({
   dyslexiaFont,
   setDyslexiaFont,
-  setDyslexiaFont,
   highContrast,
   setHighContrast,
   reducedMotion,
@@ -25,12 +24,12 @@ function Accessibility({
   );
 
   const textSizeGroupId = useId();
-  const dyslexiaDescId  = useId();
-  const dyslexiaHelpId  = useId();
-  const contrastDescId  = useId();
-  const contrastHelpId  = useId();
-  const motionDescId    = useId();
-  const motionHelpId    = useId();
+  const dyslexiaDescId = useId();
+  const dyslexiaHelpId = useId();
+  const contrastDescId = useId();
+  const contrastHelpId = useId();
+  const motionDescId = useId();
+  const motionHelpId = useId();
 
   useEffect(() => {
     document.documentElement.style.setProperty("--app-font-size", `${fontSize}px`);
@@ -146,7 +145,7 @@ function Accessibility({
           </div>
         </div>
 
-     
+
       </section>
 
       {/* 2. Preferencias Visuales y de Personalización */}
