@@ -26,14 +26,14 @@ function FocusAndRouteManager({ mainRef, setAnuncioRuta }) {
   const location = useLocation();
 
   useEffect(() => {
-    // Actualizar título del documento
+
     const baseTitle = TITULOS_PAGINAS[location.pathname] || "Biblioteca Escolar ";
     document.title = baseTitle;
 
-    // Anuncio para lectores de pantalla (Windows Narrador / NVDA)
+
     setAnuncioRuta(`Navegación completada: ${baseTitle.split(" | ")[0]}`);
 
-    // Enfocar el contenido principal para navegación por teclado
+
     mainRef.current?.focus();
   }, [location.pathname, mainRef, setAnuncioRuta]);
 
@@ -60,7 +60,7 @@ function AppContent({
         Saltar al contenido principal (Presiona Enter)
       </a>
 
-      {/* Región viva para anuncios de navegación al Narrador de Windows */}
+
       <div
         className="sr-only"
         role="status"
@@ -127,7 +127,7 @@ function App() {
     setUsuario(null);
   }, []);
 
-  // Sincronizar clases de accesibilidad en body
+
   useEffect(() => {
     document.body.classList.toggle("dyslexia-font-mode", dyslexiaFont);
     localStorage.setItem("dyslexiaFont", dyslexiaFont);

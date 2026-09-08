@@ -140,7 +140,7 @@ function BookViewer() {
 
   return (
     <div className="viewer-page">
-      {/* Región viva de anuncio automático para lectores de pantalla */}
+
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {anuncioFicha}
       </div>
@@ -153,7 +153,7 @@ function BookViewer() {
       </div>
 
       <div className="viewer-container">
-        {/* Barra Lateral Izquierda con Información y Controles */}
+
         <aside
           className="viewer-sidebar"
           tabIndex={0}
@@ -197,7 +197,7 @@ function BookViewer() {
                 )}
               </button>
 
-              {/* Controles de lectura */}
+
               <div style={{ background: "var(--color-bg-app)", padding: "1rem", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", marginTop: "1rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
                   <span style={{ fontSize: "0.85rem", fontWeight: "700" }}>Tamaño de letra:</span>
@@ -262,7 +262,7 @@ function BookViewer() {
           )}
         </aside>
 
-        {/* Panel Central de Contenido */}
+
         <main className="viewer-content-card">
           {libro.contenidoDigital ? (
             <article className="story-reader">

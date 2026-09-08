@@ -78,7 +78,6 @@ const guardarEventosLocales = (eventos) => {
 let cacheUbicaciones = null;
 let cacheTipos = null;
 
-// Helper para verificar y poblar tablas de búsqueda (lookups) con caché en memoria
 async function asegurarTablasAuxiliares() {
   if (cacheUbicaciones && cacheTipos) {
     return {
@@ -87,7 +86,7 @@ async function asegurarTablasAuxiliares() {
     };
   }
 
-  // 1. Ubicaciones (Salas)
+
   let { data: ubicaciones } = await supabase.from("locations").select("*");
   if (!ubicaciones || ubicaciones.length === 0) {
     const defaultLocs = [
@@ -107,7 +106,7 @@ async function asegurarTablasAuxiliares() {
     if (!ubicaciones) ubicaciones = defaultLocs;
   }
 
-  // 2. Tipos de actividades
+
   let { data: tipos } = await supabase.from("activity_types").select("*");
   if (!tipos || tipos.length === 0) {
     const defaultTypes = [
@@ -133,7 +132,7 @@ async function asegurarTablasAuxiliares() {
   };
 }
 
-// Convertir un registro de la BD al formato plano usado en el frontend
+
 function mapearEventoFrontend(e, ubicaciones, tipos) {
   const loc = ubicaciones.find(l => l.id === e.location_id);
   const type = tipos.find(t => t.id === e.activity_type_id);
@@ -142,7 +141,7 @@ function mapearEventoFrontend(e, ubicaciones, tipos) {
     id: String(e.id),
     titulo: e.title,
     fecha: e.activity_date,
-    hora: e.activity_time ? e.activity_time.slice(0, 5) : "", // Formatear a HH:MM
+    hora: e.activity_time ? e.activity_time.slice(0, 5) : "",
     lugar: loc ? loc.name : (e.location || "Biblioteca"),
     participantes: e.participants || 0,
     tipo: type ? type.name : (e.activity_type || "Lectura"),
@@ -216,7 +215,7 @@ export const crearEvento = async (evento) => {
     console.warn("Guardando evento localmente debido a error en BD:", err?.message || err);
   }
 
-  // Respaldo local
+
   const listaActualizada = [nuevoEventoLocal, ...eventosActuales];
   guardarEventosLocales(listaActualizada);
   return {

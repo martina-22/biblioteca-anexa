@@ -123,7 +123,7 @@ const guardarLibrosLocales = (libros) => {
 let cacheCategorias = null;
 let cacheCiclos = null;
 
-// Helper para verificar y poblar tablas de búsqueda (lookups) con caché en memoria
+
 async function asegurarTablasAuxiliares() {
   if (cacheCategorias && cacheCiclos) {
     return {
@@ -132,7 +132,7 @@ async function asegurarTablasAuxiliares() {
     };
   }
 
-  // 1. Categorías de libros
+
   let { data: categorias } = await supabase.from("book_categories").select("*");
   if (!categorias || categorias.length === 0) {
     const defaultCats = [
@@ -153,7 +153,7 @@ async function asegurarTablasAuxiliares() {
     if (!categorias) categorias = defaultCats;
   }
 
-  // 2. Ciclos escolares
+
   let { data: ciclos } = await supabase.from("school_cycles").select("*");
   if (!ciclos || ciclos.length === 0) {
     const defaultCiclos = [
@@ -179,7 +179,7 @@ async function asegurarTablasAuxiliares() {
   };
 }
 
-// Convertir un registro de la BD al formato plano usado en el frontend
+
 function mapearLibroFronend(b, categorias, ciclos) {
   const cat = categorias.find(c => c.id === b.category_id);
   const cyc = ciclos.find(c => c.id === b.school_cycle_id);
@@ -265,7 +265,7 @@ export const crearLibro = async (libro) => {
     console.warn("Guardando libro localmente debido a error en BD:", err?.message || err);
   }
 
-  // Respaldo local
+
   const listaActualizada = [nuevoLibroLocal, ...librosActuales];
   guardarLibrosLocales(listaActualizada);
   return {

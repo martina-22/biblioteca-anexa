@@ -15,7 +15,6 @@ export function ToastProvider({ children }) {
     const newToast = { id, message, type };
 
     setToasts((prev) => {
-      // Si ya hay una notificación activa exactamente con el mismo mensaje, no duplicarla
       if (prev.some((t) => t.message === message)) {
         return prev;
       }

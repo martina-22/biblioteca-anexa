@@ -17,10 +17,10 @@ export default function Modal({
 
     previouslyFocusedElement.current = document.activeElement;
 
-    // Bloquear scroll de fondo
+
     document.body.style.overflow = "hidden";
 
-    // Foco inicial
+
     const timer = setTimeout(() => {
       if (initialFocusRef?.current) {
         initialFocusRef.current.focus();
@@ -41,7 +41,6 @@ export default function Modal({
         return;
       }
 
-      // Trampa de foco (Focus Trap)
       if (e.key === "Tab" && modalRef.current) {
         const focusableElements = Array.from(
           modalRef.current.querySelectorAll(

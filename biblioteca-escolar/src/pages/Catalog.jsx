@@ -227,7 +227,7 @@ function Catalog({ usuario }) {
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState("Todos");
-  const [filtroFormato, setFiltroFormato] = useState("todos"); // todos | digital | fisico
+  const [filtroFormato, setFiltroFormato] = useState("todos");
   const [filtroCiclo, setFiltroCiclo] = useState("Todos");
   const [paginaActual, setPaginaActual] = useState(1);
   const [libroEditando, setLibroEditando] = useState(null);
@@ -255,7 +255,7 @@ function Catalog({ usuario }) {
     cargarLibros();
   }, [cargarLibros]);
 
-  // Búsqueda por Voz
+
   const toggleEscucha = () => {
     if (escuchando) {
       if (reconocedor) reconocedor.stop();
@@ -286,7 +286,7 @@ function Catalog({ usuario }) {
     }
   };
 
-  // Filtrado reactivo
+
   const librosFiltrados = useMemo(() => {
     const query = busqueda.toLowerCase().trim();
     return libros.filter(({ titulo, autor, categoria, esDigital, ciclo }) => {
@@ -352,7 +352,7 @@ function Catalog({ usuario }) {
 
   return (
     <div className="catalog-page">
-      {/* Región viva de anuncio para lectores de pantalla */}
+
       <div id="status-busqueda" className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {anuncioBusqueda}
       </div>
@@ -374,7 +374,7 @@ function Catalog({ usuario }) {
         )}
       </div>
 
-      {/* Barra de Búsqueda */}
+
       <div className="catalog-search-bar">
         <Search size={20} color="var(--color-text-light)" aria-hidden="true" />
         <input
@@ -409,7 +409,7 @@ function Catalog({ usuario }) {
         </button>
       </div>
 
-      {/* Filtros de Categorías */}
+
       <div className="filter-pills-row" role="group" aria-label="Filtrar por categoría">
         {CATEGORIAS.map((cat) => (
           <button
@@ -427,7 +427,7 @@ function Catalog({ usuario }) {
         ))}
       </div>
 
-      {/* Formato y Ciclo */}
+
       <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginBottom: "1.5rem", alignItems: "center" }}>
         <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
           <span style={{ fontSize: "0.85rem", fontWeight: "700", color: "var(--color-text-muted)" }}>Formato:</span>
@@ -487,7 +487,7 @@ function Catalog({ usuario }) {
         </div>
       </div>
 
-      {/* Grid de Libros o Skeletons */}
+
       {cargando ? (
         <div className="books-grid">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -580,7 +580,7 @@ function Catalog({ usuario }) {
             })}
           </div>
 
-          {/* Paginación */}
+
           {totalPaginas > 1 && (
             <nav className="pagination" aria-label="Páginas del catálogo">
               <button
@@ -618,7 +618,7 @@ function Catalog({ usuario }) {
         </>
       )}
 
-      {/* Modal Accesible de Edición */}
+
       <Modal
         isOpen={Boolean(libroEditando)}
         onClose={() => setLibroEditando(null)}

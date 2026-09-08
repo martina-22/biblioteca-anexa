@@ -1,6 +1,4 @@
-// Servicio de Accesibilidad para Reconocimiento de Voz y Utilidades Accesibles
 
-// 1. Reconocimiento de Voz para Búsqueda (Speech Recognition)
 export const obtenerReconocedorVoz = (onResult, onError, onEnd) => {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   
@@ -30,11 +28,10 @@ export const obtenerReconocedorVoz = (onResult, onError, onEnd) => {
   return recognition;
 };
 
-// Stubs seguros para compatibilidad sin síntesis forzada
+
 export const speakText = () => {};
 export const stopSpeaking = () => {};
 
-// 2. Formateo Fonético Accesible de Fechas para Lectores de Pantalla (Narrador de Windows / NVDA)
 export const formatearFechaAccesible = (fechaStr) => {
   if (!fechaStr) return "";
   try {
@@ -72,7 +69,7 @@ export const formatearFechaAccesible = (fechaStr) => {
   }
 };
 
-// 3. Formateo Fonético Accesible de Horas para Lectores de Pantalla
+
 export const formatearHoraAccesible = (horaStr) => {
   if (!horaStr) return "";
   try {
@@ -118,7 +115,7 @@ export const formatearHoraAccesible = (horaStr) => {
   }
 };
 
-// 4. Formateo Visual estándar en español
+
 export const formatearFechaVisual = (fechaStr) => {
   if (!fechaStr) return "";
   try {

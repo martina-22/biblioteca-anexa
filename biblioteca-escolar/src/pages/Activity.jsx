@@ -325,7 +325,7 @@ function Activity({ usuario }) {
 
   return (
     <div className="activities-page">
-      {/* Región viva de anuncio para lectores de pantalla */}
+
       <div id="status-actividades" className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {anuncioBusqueda}
       </div>
@@ -347,7 +347,7 @@ function Activity({ usuario }) {
         )}
       </div>
 
-      {/* Buscador */}
+
       <div className="catalog-search-bar">
         <Search size={20} color="var(--color-text-light)" aria-hidden="true" />
         <input
@@ -373,7 +373,7 @@ function Activity({ usuario }) {
         )}
       </div>
 
-      {/* Filtro por tipo de actividad */}
+
       <div className="filter-pills-row" role="group" aria-label="Filtrar por tipo de actividad">
         {["Todos", ...tiposEvento].map((tipo) => (
           <button
@@ -391,7 +391,7 @@ function Activity({ usuario }) {
         ))}
       </div>
 
-      {/* Grid de Actividades o Skeletons */}
+
       {cargando ? (
         <div className="activities-grid">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -475,7 +475,7 @@ function Activity({ usuario }) {
             ))}
           </div>
 
-          {/* Paginación */}
+
           {totalPaginas > 1 && (
             <nav className="pagination" aria-label="Páginas de actividades">
               <button
@@ -513,7 +513,7 @@ function Activity({ usuario }) {
         </>
       )}
 
-      {/* Modal Accesible de Edición */}
+
       <Modal
         isOpen={Boolean(eventoEditando)}
         onClose={() => setEventoEditando(null)}

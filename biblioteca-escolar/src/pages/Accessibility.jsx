@@ -86,7 +86,6 @@ function Accessibility({
 
   return (
     <div className="accessibility-page">
-      {/* 1. Tarjeta Informativa de Integración con el Narrador de Windows */}
       <section
         className="accessibility-card narrator-guide-card"
         aria-labelledby="titulo-narrador-windows"
@@ -148,7 +147,7 @@ function Accessibility({
 
       </section>
 
-      {/* 2. Preferencias Visuales y de Personalización */}
+
       <section className="accessibility-card" aria-labelledby="titulo-accesibilidad">
         <div className="section-header-row" style={{ marginBottom: "1rem" }}>
           <h2 id="titulo-accesibilidad" style={{ display: "flex", alignItems: "center", gap: "0.6rem", margin: 0 }}>
@@ -160,7 +159,7 @@ function Accessibility({
           Ajustá la visualización de la plataforma para adaptar el contraste, las fuentes y el seguimiento visual.
         </p>
 
-        {/* Tamaño del Texto */}
+
         <article className="accessibility-block">
           <div className="block-title">
             <Type size={22} color="var(--color-primary-600)" aria-hidden="true" />
@@ -212,7 +211,7 @@ function Accessibility({
           </button>
         </article>
 
-        {/* Tipografía Lectura Fácil  */}
+
         <article className="accessibility-block">
           <div className="block-title">
             <Sparkles size={22} color="var(--color-primary-600)" aria-hidden="true" />
@@ -237,7 +236,7 @@ function Accessibility({
           </label>
         </article>
 
-        {/* Modo Alto Contraste */}
+
         <article className="accessibility-block">
           <div className="block-title">
             <Eye size={22} color="var(--color-primary-600)" aria-hidden="true" />
@@ -262,7 +261,6 @@ function Accessibility({
           </label>
         </article>
 
-        {/* Reducción de Animaciones */}
         <article className="accessibility-block">
           <div className="block-title">
             <Zap size={22} color="var(--color-primary-600)" aria-hidden="true" />

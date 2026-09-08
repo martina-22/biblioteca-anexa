@@ -149,10 +149,10 @@ function DonatoAvatar({ isWalking }) {
         className="donato-svg"
         aria-hidden="true"
       >
-        {/* Sombra de suelo */}
+
         <ellipse cx="50" cy="78" rx="32" ry="11" fill="rgba(0, 0, 0, 0.22)" />
 
-        {/* Patitas traseras */}
+
         <g className="donato-leg leg-back-left">
           <ellipse cx="26" cy="66" rx="9" ry="6" fill="#15803d" stroke="#14532d" strokeWidth="2" />
           <circle cx="20" cy="67" r="2" fill="#86efac" />
@@ -162,7 +162,7 @@ function DonatoAvatar({ isWalking }) {
           <circle cx="80" cy="67" r="2" fill="#86efac" />
         </g>
 
-        {/* Patitas delanteras */}
+
         <g className="donato-leg leg-front-left">
           <ellipse cx="22" cy="38" rx="12" ry="7" fill="#16a34a" stroke="#15803d" strokeWidth="2" transform="rotate(-20 22 38)" />
           <circle cx="15" cy="35" r="2.5" fill="#86efac" />
@@ -172,14 +172,14 @@ function DonatoAvatar({ isWalking }) {
           <circle cx="85" cy="35" r="2.5" fill="#86efac" />
         </g>
 
-        {/* Colita */}
+
         <polygon points="50,84 45,74 55,74" fill="#15803d" stroke="#14532d" strokeWidth="1.5" />
 
-        {/* Caparazón Base */}
+
         <ellipse cx="50" cy="52" rx="30" ry="26" fill="#14532d" stroke="#052e16" strokeWidth="2.5" />
         <ellipse cx="50" cy="50" rx="27" ry="23" fill="#15803d" />
 
-        {/* Placas hexagonales del caparazón */}
+
         <polygon points="50,34 62,42 62,56 50,64 38,56 38,42" fill="#22c55e" stroke="#14532d" strokeWidth="2" />
         <polygon points="50,38 58,44 58,54 50,60 42,54 42,44" fill="#4ade80" />
 
@@ -188,20 +188,19 @@ function DonatoAvatar({ isWalking }) {
         <polygon points="38,56 50,64 42,71 28,64" fill="#16a34a" stroke="#14532d" strokeWidth="1.5" />
         <polygon points="62,56 50,64 58,71 72,64" fill="#16a34a" stroke="#14532d" strokeWidth="1.5" />
 
-        {/* Escudo / Emblema dorado de lectura en el centro del caparazón */}
+
         <circle cx="50" cy="49" r="6" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.5" />
         <path d="M 47 49 Q 50 46 53 49 Q 50 52 47 49" fill="#ca8a04" />
 
-        {/* Cabeza */}
         <ellipse cx="50" cy="22" rx="14" ry="12" fill="#22c55e" stroke="#15803d" strokeWidth="2.5" />
-        {/* Mejillas */}
+
         <circle cx="41" cy="25" r="3" fill="#fca5a5" opacity="0.85" />
         <circle cx="59" cy="25" r="3" fill="#fca5a5" opacity="0.85" />
 
-        {/* Sonrisa */}
+
         <path d="M 46 25 Q 50 29 54 25" stroke="#14532d" strokeWidth="2" fill="none" strokeLinecap="round" />
 
-        {/* Ojos */}
+
         <ellipse cx="44" cy="18" rx="4.5" ry="5" fill="#ffffff" stroke="#14532d" strokeWidth="1.5" />
         <circle cx="44.5" cy="18" r="2.8" fill="#1e293b" />
         <circle cx="43" cy="16.5" r="1.2" fill="#ffffff" />
@@ -210,7 +209,7 @@ function DonatoAvatar({ isWalking }) {
         <circle cx="55.5" cy="18" r="2.8" fill="#1e293b" />
         <circle cx="54" cy="16.5" r="1.2" fill="#ffffff" />
 
-        {/* Anteojos redondos dorados icónicos de Donato */}
+
         <circle cx="44" cy="18" r="6.8" fill="none" stroke="#d97706" strokeWidth="2.2" />
         <circle cx="56" cy="18" r="6.8" fill="none" stroke="#d97706" strokeWidth="2.2" />
         <path d="M 49.5 18 Q 50 16 50.5 18" stroke="#d97706" strokeWidth="2.2" fill="none" />
@@ -228,14 +227,14 @@ function Home({ usuario }) {
 
   const [salaSeleccionada, setSalaSeleccionada] = useState(null);
   const [modalAbierto, setModalAbierto] = useState(false);
-  const [filtroPiso, setFiltroPiso] = useState("todos"); // "todos" | "baja" | "alta" | "actividades"
+  const [filtroPiso, setFiltroPiso] = useState("todos");
   const [mostrarPistaExtra, setMostrarPistaExtra] = useState(false);
 
-  // Región viva para el Narrador de Windows
+
   const [anuncioMapa, setAnuncioMapa] = useState("");
   const [anuncioJuego, setAnuncioJuego] = useState("");
 
-  // Estados de la Tortuga
+
   const [turtlePos, setTurtlePos] = useState({ x: 32, y: 22 });
   const [turtleAngle, setTurtleAngle] = useState(180);
   const [isWalking, setIsWalking] = useState(false);
@@ -243,7 +242,7 @@ function Home({ usuario }) {
   const [estadoDonato, setEstadoDonato] = useState("¡Hola! Hacé clic en una sala");
   const prevPos = useRef({ x: 32, y: 22 });
 
-  // Estados del Modo Juego
+
   const [juegoIniciado, setJuegoIniciado] = useState(false);
   const [juegoPaso, setJuegoPaso] = useState(0);
   const [juegoFeedback, setJuegoFeedback] = useState("");
@@ -315,21 +314,20 @@ function Home({ usuario }) {
     const pasos = [];
     pasos.push(c1);
 
-    // 1. Moverse hacia la Avenida Central (y = 50) si no estamos en ella
+
     if (c1.y !== 50) {
       pasos.push({ x: c1.x, y: 50 });
     }
 
-    // 2. Si cambiamos de columna (x diferente), transitar por la Avenida Central
+
     if (c1.x !== c2.x) {
-      // Si cruzamos entre el lado oeste y el este o viceversa, pasar por la Plaza Central (x: 50)
       if ((c1.x < 45 && c2.x > 55) || (c1.x > 55 && c2.x < 45)) {
         pasos.push({ x: 50, y: 50 });
       }
       pasos.push({ x: c2.x, y: 50 });
     }
 
-    // 3. Subir/bajar hacia la entrada de la sala destino
+
     if (c2.y !== 50) {
       pasos.push(c2);
     }
@@ -441,7 +439,7 @@ function Home({ usuario }) {
     return todosLibros.find((l) => l.id === infoSala.material);
   }, [juegoIniciado, juegoAcierto, juegoPaso, infoSala, todosLibros]);
 
-  // Filtrado de salas para la vista
+
   const salasFiltradas = useMemo(() => {
     const todas = Object.keys(COORDENADAS_SALAS);
     if (filtroPiso === "baja") {
@@ -458,7 +456,6 @@ function Home({ usuario }) {
 
   return (
     <div className="home-page">
-      {/* Anunciador en vivo para el Narrador de Windows */}
       <div
         className="sr-only"
         role="status"
@@ -468,7 +465,7 @@ function Home({ usuario }) {
         {anuncioMapa}
       </div>
 
-      {/* Anunciador asertivo exclusivo para eventos inmediatos del Juego */}
+
       <div
         className="sr-only"
         role="alert"
@@ -478,7 +475,7 @@ function Home({ usuario }) {
         {anuncioJuego}
       </div>
 
-      {/* Hero Section */}
+
       <section className="hero-banner" aria-labelledby="hero-title">
         <div className="hero-content">
           <div className="hero-badge">
@@ -507,7 +504,7 @@ function Home({ usuario }) {
         </div>
       </section>
 
-      {/* Estadísticas Rápidas */}
+
       <section className="stats-grid" aria-label="Resumen rápido de la biblioteca">
         <div className="stat-card">
           <div className="stat-icon-wrap stat-icon-blue">
@@ -540,7 +537,7 @@ function Home({ usuario }) {
         </div>
       </section>
 
-      {/* Minijuego: Búsqueda del Tesoro Literario con Donato la Tortuga */}
+
       <section className="game-section" aria-labelledby="titulo-juego">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
           <div>
@@ -618,7 +615,7 @@ function Home({ usuario }) {
               )}
             </div>
 
-            {/* Listado de Opciones para Responder */}
+
             {!juegoAcierto && (
               <div style={{ marginTop: "1.25rem", borderTop: "1px solid rgba(255,255,255,0.15)", paddingTop: "1rem" }}>
                 <p style={{ margin: "0 0 0.75rem", fontSize: "0.88rem", fontWeight: "700", opacity: 0.9 }}>
@@ -701,7 +698,7 @@ function Home({ usuario }) {
         )}
       </section>
 
-      {/* Plano Escolar Interactivo y Arquitectónico */}
+
       <section className="school-map-card" aria-labelledby="titulo-mapa">
         <div className="section-header-row">
           <div className="section-title-wrap">
@@ -721,7 +718,6 @@ function Home({ usuario }) {
           </div>
         </div>
 
-        {/* Pestañas de Filtro / Pisos */}
         <div className="map-floor-tabs" role="tablist" aria-label="Filtros por piso del plano escolar">
           <button
             type="button"
@@ -771,21 +767,18 @@ function Home({ usuario }) {
           </button>
         </div>
 
-        {/* Indicador de Desplazamiento para Dispositivos Móviles */}
         <div className="mobile-scroll-hint" aria-hidden="true">
           <span>👆 Deslizá con el dedo para recorrer el plano o tocá las salas abajo</span>
         </div>
 
-        {/* Canvas del Plano Escolar */}
+
         <div
           className="map-canvas-container"
           role="region"
           aria-label="Representación visual del plano escolar de la Escuela  con calles y pasillos transitables"
         >
           <div className="map-stage">
-            {/* Red de Calles y Pasillos Arquitectónicos */}
             <div className="map-hallways" aria-hidden="true">
-              {/* Avenida Central Horizontal */}
               <div className="map-corridor-h">
                 <div className="street-paving-texture" />
                 <div className="street-marking-line" />
@@ -807,7 +800,6 @@ function Home({ usuario }) {
                 </div>
               </div>
 
-              {/* Calle Vertical Oeste (Entrada - Aulas 1-2) */}
               <div className="map-corridor-v map-corridor-v-west">
                 <div className="street-paving-texture" />
                 <div className="street-marking-line-v" />
@@ -816,7 +808,6 @@ function Home({ usuario }) {
                 </div>
               </div>
 
-              {/* Calle Vertical Este (Aulas 3-4 - Cafetería) */}
               <div className="map-corridor-v map-corridor-v-east">
                 <div className="street-paving-texture" />
                 <div className="street-marking-line-v" />
@@ -825,7 +816,6 @@ function Home({ usuario }) {
                 </div>
               </div>
 
-              {/* Plaza Central / Cruce Escolar */}
               <div className="map-central-plaza">
                 <div className="plaza-ring" />
                 <div className="plaza-compass">
@@ -859,7 +849,7 @@ function Home({ usuario }) {
                     aria-label={`Espacio: ${info?.titulo || nombreSala}. Ubicación: ${info?.piso}. ${tieneActividad ? `Cuenta con ${eventosContar} ${eventosContar === 1 ? 'actividad programada' : 'actividades programadas'}.` : 'Sin actividades programadas.'} ${esActiva ? 'La mascota Donato se encuentra aquí actualmente.' : 'Presiona Enter para enviar a Donato aquí y ver detalles.'}`}
                     aria-current={esActiva ? "location" : undefined}
                   >
-                    {/* Indicador de Puerta / Acceso a la Calle */}
+
                     <div className={`room-door-marker door-${salaCoord?.puerta || "bottom"}`} aria-hidden="true" title={salaCoord?.direccionPuerta}>
                       <span className="door-mat" />
                       <span className="door-label">🚪 Puerta</span>
@@ -894,7 +884,7 @@ function Home({ usuario }) {
               })}
             </div>
 
-            {/* Mascota Tortuga Sabia Donato */}
+
             <div
               className={`turtle-mascot-container ${isWalking ? "is-moving" : "is-stationary"}`}
               style={{
@@ -903,12 +893,10 @@ function Home({ usuario }) {
               }}
               aria-hidden="true"
             >
-              {/* Anillos de pulso y localización en el suelo */}
               <div className="turtle-pulse-ring" />
               <div className="turtle-glow-base" />
 
-              {/* Globo de diálogo flotante / Estado de Donato (siempre vertical y legible) */}
-              <div className="turtle-speech-bubble">
+          <div className="turtle-speech-bubble">
                 <div className="turtle-badge-header">
                   <span className="turtle-badge-icon">🐢</span>
                   <span className="turtle-badge-name">Donato</span>
@@ -917,7 +905,7 @@ function Home({ usuario }) {
                 <div className="turtle-bubble-arrow" />
               </div>
 
-              {/* Cuerpo animado y rotatorio de la Tortuga */}
+
               <div
                 className="turtle-body-rotator"
                 style={{
@@ -930,7 +918,7 @@ function Home({ usuario }) {
           </div>
         </div>
 
-        {/* Selector de Acceso Rápido por Teclado */}
+
         <div style={{ marginTop: "1.5rem" }}>
           <span style={{ fontSize: "0.88rem", fontWeight: "700", color: "var(--color-text-muted)", display: "block", marginBottom: "0.6rem" }}>
             Navegación Rápida por Espacios:
@@ -956,7 +944,7 @@ function Home({ usuario }) {
         </div>
       </section>
 
-      {/* Modal Accesible de Detalle de Sala */}
+
       <Modal
         isOpen={modalAbierto && Boolean(infoSala)}
         onClose={handleCerrarModal}
